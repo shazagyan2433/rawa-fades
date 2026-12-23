@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C0C0E">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rawa Fades">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Rawa Fades</title>
+<style>
+/* Self-hosted font (works offline). If the file is missing, the system Arabic font is used. */
+@font-face{font-family:"Vazirmatn";src:url("Vazirmatn.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  /* Rawa Fades — dark luxury palette */
+  --bg:#0C0C0E;--card:#151518;--bg2:#1C1C21;--bg3:#2A2A31;
+  --line:#24242A;--line2:#2F2F37;
+  --text:#F5F5F4;--muted:#A8A29E;--faint:#6B6B73;
+  --gold:#D4AF37;--gold-hi:#E2C15A;--gold-lo:#B8962E;--on-gold:#0A0A0B;
+  --gold-soft:rgba(212,175,55,.10);--gold-line:rgba(212,175,55,.28);
+  --green:#10B981;--blue:#3B82F6;--amber:#F59E0B;--red:#EF4444;--grey:#6B6B73;
+  --t-green:#34D399;--t-blue:#60A5FA;--t-amber:#FBBF24;--t-red:#F87171;
+  --r-card:16px;--r-ctl:14px;
+  --nav-h:64px;--abar-h:84px;
+  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);
+  --appw:600px; /* the app is a centred column on tablets and desktops */
+  --gut:max(0px,calc((100% - var(--appw)) / 2)); /* outer gap on each side of that column (fixed elements) */
+  --hdr-h:96px; /* header height, kept up to date from JS */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Vazirmatn","IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,sans-serif;
+  font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+body.noscroll{overflow:hidden}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.01em}
+b{font-weight:700}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input,select,textarea{font:inherit;font-size:17px;color:var(--text);background:var(--bg2);border:1px solid var(--line);
+  border-radius:var(--r-ctl);padding:11px 14px;width:100%;min-height:50px;-webkit-appearance:none;appearance:none;
+  transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:18px 50%,12px 50%;background-size:6px 6px;background-repeat:no-repeat;padding-left:32px}
+textarea{min-height:96px;resize:vertical;line-height:1.7}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(212,175,55,.6);box-shadow:0 0 0 3px rgba(212,175,55,.16)}
+input[type=tel],.ltr{direction:ltr;text-align:right}
+label.f{display:block;margin:16px 2px 8px;color:var(--muted);font-size:13px;font-weight:600}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.small{font-size:13px}.center{text-align:center}
+.red{color:var(--t-red)}.green{color:var(--t-green)}.gold{color:var(--gold)}.blue{color:var(--t-blue)}.amber{color:var(--t-amber)}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- splash ---------- */
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(ellipse at 50% 42%,#17150F 0%,#0A0A0B 62%);color:var(--gold);
+  animation:splashOut .45s ease 1.8s forwards;pointer-events:none}
+#splash .sp-icon{width:86px;height:86px;filter:drop-shadow(0 0 18px rgba(212,175,55,.45));animation:spIn .9s cubic-bezier(.2,.8,.2,1) both,glow 2.2s ease-in-out .9s infinite}
+#splash .sp-icon *{fill:none;stroke:url(#spGold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#splash .sp-word{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;direction:ltr;
+  font-size:34px;font-weight:800;letter-spacing:.32em;margin-right:-.32em;
+  background:linear-gradient(180deg,#F3DC8A 0%,#D4AF37 48%,#9C7A1F 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:spIn .9s cubic-bezier(.2,.8,.2,1) .15s both}
+#splash .sp-rule{width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:spIn .9s ease .3s both}
+#splash .sp-sub{direction:ltr;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  color:#8A8A93;font-size:12px;font-weight:500;letter-spacing:.14em;animation:spIn .9s ease .4s both}
+#splash .sp-sub b{color:#FF6B00;font-weight:600}
+@keyframes spIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes glow{50%{filter:drop-shadow(0 0 28px rgba(212,175,55,.7))}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash,#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash{animation:splashOut .3s ease 1.2s forwards!important}}
+
+/* ---------- header (frosted) ---------- */
+header.top{position:sticky;top:0;z-index:30;background:rgba(12,12,14,.86);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+  border-bottom:1px solid var(--line);padding:calc(var(--sat) + 6px) max(16px,calc((100% - var(--appw)) / 2 + 16px)) 10px}
+.brand{display:flex;align-items:center;gap:8px;min-height:30px;margin-bottom:6px}
+.brand .wm{direction:ltr;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  font-size:14px;font-weight:800;letter-spacing:.24em;
+  background:linear-gradient(180deg,#F3DC8A,#D4AF37 55%,#A8862A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand .pg{margin-right:auto;color:var(--faint);font-size:12px;font-weight:600}
+.hrow{display:flex;align-items:center;gap:8px;min-height:44px}
+.hrow h1{font-size:clamp(24px,7vw,28px);flex:1;line-height:1.2;min-width:0}
+.hrow .muted{font-size:13px}
+.daynav{display:flex;align-items:center;gap:8px;width:100%}
+.daynav .arrow{width:46px;height:48px;border-radius:var(--r-ctl);background:var(--card);border:1px solid var(--line);font-size:24px;line-height:1;color:var(--muted)}
+.datepick{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-ctl);padding:4px 8px}
+.datepick b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.datepick small{color:var(--faint);font-size:12px}
+.todaybtn{padding:0 14px;height:48px;border-radius:var(--r-ctl);background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold-hi);font-weight:700}
+.banner{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:10px 14px;border-radius:var(--r-ctl);font-weight:600;font-size:14px;text-align:right;min-height:48px}
+.banner.late{background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.28);color:var(--t-amber)}
+.banner.late::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(245,158,11,.6);animation:ping 1.8s infinite}
+.banner.warn{background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold-hi)}
+.banner.warn .btn{min-height:36px;height:36px;padding:0 14px;font-size:14px}
+.banner .grow{flex:1;min-width:0}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+
+/* ---------- main ---------- */
+main{max-width:var(--appw);margin:0 auto;padding:16px 16px calc(var(--nav-h) + var(--sab) + 40px)}
+body.has-abar main{padding-bottom:calc(var(--nav-h) + var(--abar-h) + var(--sab) + 32px)}
+
+/* ---------- frosted tab bar ---------- */
+nav.bnav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:space-around;
+  background:rgba(17,17,20,.82);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+  border-top:1px solid var(--line);padding:0 max(env(safe-area-inset-right),var(--gut)) var(--sab) max(env(safe-area-inset-left),var(--gut))}
+nav.bnav button{flex:1;height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--faint);font-size:11px;font-weight:600;position:relative;transition:color .15s}
+nav.bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav.bnav button.on{color:var(--gold)}
+nav.bnav button.on svg{stroke-width:2.1;filter:drop-shadow(0 0 6px rgba(212,175,55,.35))}
+nav.bnav button.on::after{content:"";position:absolute;top:0;width:22px;height:2px;border-radius:0 0 2px 2px;background:var(--gold)}
+nav.bnav button:active{opacity:.6}
+nav.bnav .badge{position:absolute;top:7px;left:calc(50% - 24px);background:var(--red);color:#fff;border-radius:10px;font-size:10px;font-weight:700;line-height:17px;padding:0 5px;min-width:17px;text-align:center;border:2px solid #111114}
+
+/* ---------- floating action bar ---------- */
+.abar{position:fixed;left:var(--gut);right:var(--gut);bottom:calc(var(--nav-h) + var(--sab));z-index:35;display:flex;gap:10px;padding:10px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  background:linear-gradient(to top,rgba(12,12,14,1) 55%,rgba(12,12,14,0))}
+.abar .btn{height:58px;font-size:17px;border-radius:16px}
+.abar .btn.walk{flex:2;box-shadow:0 8px 28px rgba(212,175,55,.22)}.abar .btn.newb{flex:1}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:var(--r-ctl);
+  background:var(--bg2);border:1px solid var(--line);font-weight:600;font-size:16px;text-align:center;color:var(--text);
+  transition:background-color .15s,transform .1s,opacity .15s}
+.btn:active{transform:scale(.98);background:var(--bg3)}
+.btn.block{display:flex;width:100%}
+.btn.big{min-height:56px;font-size:16px}
+.btn.huge{min-height:62px;font-size:18px;font-weight:700}
+.btn.primary{background:linear-gradient(180deg,#DDBA48,#D4AF37 60%,#C9A431);color:var(--on-gold);border-color:transparent;font-weight:700}
+.btn.primary:active{background:var(--gold-lo)}
+.btn.blue{background:var(--blue);color:#fff;border-color:transparent}
+.btn.blue:active{background:#2563EB}
+.btn.green{background:rgba(16,185,129,.12);color:var(--t-green);border-color:rgba(16,185,129,.24)}
+.btn.green:active{background:rgba(16,185,129,.2)}
+.btn.danger{background:rgba(239,68,68,.10);color:var(--t-red);border-color:rgba(239,68,68,.22)}
+.btn.danger:active{background:rgba(239,68,68,.18)}
+.btn.danger.solid{background:#EF4444;color:#fff;border-color:transparent;font-weight:700}
+.btn.danger.solid:active{background:#DC2626}
+.btn.danger.outline{background:transparent;border-color:rgba(239,68,68,.45)}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--faint);transition:background-color .15s,color .15s}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn:active{background:rgba(239,68,68,.14);color:var(--t-red)}
+.li .li-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:right;align-self:stretch}
+.li.has-del{padding-left:6px}
+.btn.calbtn{background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold-hi);font-weight:700;flex-direction:column;gap:0;line-height:1.35}
+.btn.calbtn small{font-weight:500;font-size:12px;color:var(--muted)}
+.btn.calbtn.added{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.26);color:var(--t-green)}
+.slot.has-cal{padding-left:4px}
+.slot .slot-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:right;align-self:stretch}
+.icon-btn.cal{color:var(--muted)}.icon-btn.cal.added{color:var(--t-green)}
+.icon-btn.cal:active{background:var(--gold-soft);color:var(--gold-hi)}
+.alarm-chips{display:grid;grid-template-columns:1fr 1fr 1fr 1.45fr;gap:6px}
+.alarm-chips .chip{min-height:46px;padding:4px 6px;border-radius:999px;font-size:14px;line-height:1.25}
+.alarm-chips .chip.none{font-size:12.5px}
+.alarm-chips .chip.none.on{background:var(--bg3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.alarm-chips.x5{grid-template-columns:repeat(3,1fr)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn:disabled{opacity:.4}
+@media (hover:hover){
+  .btn:hover{background:var(--bg3)}
+  .btn.primary:hover{background:var(--gold-hi)}
+  .btn.blue:hover{background:#2563EB}
+  .btn.green:hover{background:rgba(16,185,129,.18)}
+  .btn.danger:hover{background:rgba(239,68,68,.16)}
+  .btn.danger.solid:hover{background:#DC2626}
+  .icon-btn:hover{background:rgba(239,68,68,.10);color:var(--t-red)}
+  .icon-btn.cal:hover{background:var(--gold-soft);color:var(--gold-hi)}
+  .btn.calbtn:hover{background:rgba(212,175,55,.16)}
+  .btn.ghost:hover{background:var(--line)}
+  .chip:hover{border-color:var(--line2)}
+  .slot:hover,.li:hover{border-color:var(--line2)}
+  nav.bnav button:hover{color:var(--muted)}
+  nav.bnav button.on:hover{color:var(--gold-hi)}
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stack>*+*{margin-top:10px}
+.row{display:flex;gap:10px;align-items:center}
+.row>.grow{flex:1}
+
+/* ---------- chips & segmented control ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:6px 16px;border-radius:var(--r-ctl);background:var(--bg2);border:1px solid var(--line);font-weight:600;font-size:16px;transition:background-color .15s,border-color .15s}
+.chip.on{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.chip.svc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:66px;flex:1 1 30%;line-height:1.35}
+.chip.svc small{font-weight:500;font-size:12px;opacity:.7}
+.chip.price{flex:1 1 22%;font-size:18px;font-weight:700;min-height:58px}
+.chip.time{min-width:86px;font-size:15px}
+.chip .x{margin-right:8px;color:var(--t-red);font-weight:700;font-size:13px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:4px;gap:4px}
+.seg button{flex:1;border-radius:12px;font-weight:600;font-size:15px;min-height:46px;color:var(--muted);transition:background-color .15s,color .15s}
+.seg button.on{background:var(--gold-soft);color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--gold-line)}
+
+/* ---------- cards & stats ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:20px;margin-bottom:14px}
+.card h3{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text)}
+.chead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.chead .ic{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-line)}
+.chead .ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chead .ic.g{background:rgba(16,185,129,.10);color:var(--t-green);border-color:rgba(16,185,129,.24)}
+.chead .ic.r{background:rgba(239,68,68,.10);color:var(--t-red);border-color:rgba(239,68,68,.24)}
+.chead .ic.b{background:rgba(59,130,246,.10);color:var(--t-blue);border-color:rgba(59,130,246,.24)}
+.chead h3{margin:0;font-size:16px}
+.chead .sub{display:block;color:var(--faint);font-size:12px;font-weight:500;line-height:1.4}
+.chead .end{margin-right:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 12px 12px;text-align:right;min-width:0}
+.stat .si{display:flex;width:28px;height:28px;border-radius:9px;align-items:center;justify-content:center;margin-bottom:8px;background:var(--bg2);color:var(--muted)}
+.stat .si svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stat .si.g{background:rgba(16,185,129,.12);color:var(--t-green)}
+.stat .si.r{background:rgba(239,68,68,.12);color:var(--t-red)}
+.stat .si.y{background:var(--gold-soft);color:var(--gold)}
+.stat b{display:block;font-size:clamp(17px,5.6vw,23px);font-weight:800;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat>span{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.stat b.long{font-size:clamp(14px,4.4vw,19px)}
+@media (max-width:359px){.stats:not(.mini){grid-template-columns:1fr 1fr}.stats:not(.mini) .stat:first-child{grid-column:1 / -1}}
+.stats.mini .stat{text-align:center;padding:14px 8px}
+.stats.mini .stat b{font-size:22px}
+.cur{font-size:.6em;font-weight:600;opacity:.6;margin-right:3px}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
+.kv:first-of-type{padding-top:0}
+.kv:last-child{border-bottom:0;padding-bottom:0}
+.kv>span{color:var(--muted);font-size:15px}
+.kv b{font-size:17px;font-weight:700;min-width:0;text-align:left;overflow-wrap:anywhere}
+.kv>span{flex:none;max-width:55%}
+.kv.total{margin-top:4px;padding-top:14px;border-top:1px solid var(--line2);border-bottom:0}
+.kv.total>span{color:var(--text);font-weight:700}
+.big-num{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:4px 0}
+.hero{position:relative;overflow:hidden;text-align:center;padding:22px 20px;border-color:var(--gold-line);
+  background:radial-gradient(ellipse at 50% -20%,rgba(212,175,55,.16),transparent 65%),var(--card)}
+.hero .lbl{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.02em}
+.hero .lbl.red{color:var(--t-red)}
+.hero.neg{border-color:rgba(239,68,68,.28);background:radial-gradient(ellipse at 50% -20%,rgba(239,68,68,.14),transparent 65%),var(--card)}
+.sec-title{margin:24px 4px 10px;color:var(--muted);font-size:13px;font-weight:700}
+.badge2{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700}
+.badge2.amber{background:rgba(245,158,11,.10);color:var(--t-amber);border:1px solid rgba(245,158,11,.24)}
+.badge2.ok{background:rgba(16,185,129,.10);color:var(--t-green);border:1px solid rgba(16,185,129,.24)}
+
+/* ---------- legend pills ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.legend span{flex:none;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%}
+
+/* ---------- timeline ---------- */
+.slot{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-card);padding:10px 16px 10px 12px;margin-bottom:8px;min-height:62px;transition:border-color .15s}
+.slot::before{content:"";position:absolute;right:0;top:12px;bottom:12px;width:3px;border-radius:3px 0 0 3px;background:var(--grey)}
+.slot .s-time{flex:none;min-width:64px;padding-left:12px;border-left:1px solid var(--line);font-weight:700;font-size:14px;color:var(--text);line-height:1.3}
+.slot .s-body{flex:1;min-width:0}
+.slot .s-name{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .s-sub{color:var(--muted);font-size:13px;line-height:1.5}
+.slot .s-note{color:var(--faint);font-size:13px;margin-top:2px}
+.pill{flex:none;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:rgba(107,107,115,.14);color:#D6D3D1;border:1px solid rgba(107,107,115,.26)}
+.slot.free{background:transparent;border-style:dashed;border-color:#2A2A31;min-height:48px;padding-top:4px;padding-bottom:4px}
+.slot.free::before{background:var(--green);opacity:.55}
+.slot.free .s-time{color:var(--muted);font-weight:600}
+.slot.free .s-body{color:var(--faint);font-size:14px}
+.slot.free .pill,.p-free{background:rgba(16,185,129,.10);color:var(--t-green);border-color:rgba(16,185,129,.24)}
+.slot.st-booked::before{background:var(--blue)}
+.slot.st-booked .pill,.p-booked{background:rgba(59,130,246,.10);color:var(--t-blue);border-color:rgba(59,130,246,.24)}
+.slot.st-done{opacity:.78}.slot.st-done::before{background:var(--gold)}
+.slot.st-done .pill,.p-done{background:var(--gold-soft);color:var(--gold-hi);border-color:var(--gold-line)}
+.slot.st-late{background:rgba(245,158,11,.05);border-color:rgba(245,158,11,.26)}.slot.st-late::before{background:var(--amber)}
+.slot.st-late .pill,.p-late{background:rgba(245,158,11,.12);color:var(--t-amber);border-color:rgba(245,158,11,.26)}
+.slot.st-noshow{opacity:.6}.slot.st-noshow::before{background:var(--red)}
+.slot.st-noshow .pill,.p-noshow{background:rgba(239,68,68,.10);color:var(--t-red);border-color:rgba(239,68,68,.24)}
+.empty{text-align:center;color:var(--faint);padding:28px 12px;font-size:15px}
+
+/* ---------- empty state ---------- */
+.estate{text-align:center;padding:34px 20px 28px;background:var(--card);border:1px dashed var(--line2);border-radius:var(--r-card);margin-bottom:14px}
+.estate .eico{width:68px;height:68px;margin:0 auto 14px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,rgba(212,175,55,.18),rgba(212,175,55,.04));border:1px solid var(--gold-line);color:var(--gold)}
+.estate .eico.g{background:radial-gradient(circle at 50% 30%,rgba(16,185,129,.18),rgba(16,185,129,.04));border-color:rgba(16,185,129,.28);color:var(--t-green)}
+.estate .eico svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.estate h4{margin:0 0 6px;font-size:17px;font-weight:700;color:var(--text)}
+.estate p{margin:0 auto 18px;max-width:280px;color:var(--muted);font-size:14px;line-height:1.7}
+.estate .btn{min-width:200px}
+.estate.sm{padding:22px 16px}.estate.sm .eico{width:52px;height:52px;border-radius:16px;margin-bottom:10px}.estate.sm .eico svg{width:24px;height:24px}.estate.sm p{margin-bottom:0}
+
+/* ---------- lists ---------- */
+.li{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-card);padding:12px 16px;margin-bottom:8px;min-height:62px;transition:border-color .15s}
+.li .grow{flex:1;min-width:0}
+.li .t{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .s{font-size:13px;color:var(--muted)}
+.li .amt{font-weight:800;font-size:17px}
+.li .t.wrap{white-space:normal}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;background:var(--bg2);border:1px solid var(--line2);color:var(--gold)}
+.vip{display:inline-block;background:linear-gradient(135deg,#F3DC8A,#D4AF37 55%,#A8862A);color:var(--on-gold);border-radius:6px;font-size:10px;font-weight:800;padding:1px 6px;margin-right:6px;vertical-align:middle;letter-spacing:.02em}
+.tag{display:inline-block;border-radius:6px;font-size:11px;font-weight:700;padding:0 6px;margin-right:4px;vertical-align:middle;background:var(--bg2);border:1px solid var(--line)}
+.search{position:sticky;top:var(--hdr-h);z-index:5;background:var(--bg);padding-bottom:12px}
+
+/* ---------- ledger ---------- */
+.card.led{padding:4px 16px}
+.lrow{padding:11px 0;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lrow .l1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.lrow .l1 span{min-width:0;overflow-wrap:anywhere}
+.lrow .l1 b{flex:none;font-size:15px}
+.lrow .l2{display:flex;justify-content:space-between;gap:10px;margin-top:2px;color:var(--faint);font-size:12px}
+.lrow .l2 b{color:var(--muted);font-weight:600}
+.lrow.tap{cursor:pointer;border-radius:10px}
+
+/* ---------- bottom sheet ---------- */
+#sheet{position:fixed;inset:0;z-index:60}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{position:absolute;left:var(--gut);right:var(--gut);bottom:0;max-height:calc(100vh - var(--sat) - 12px);max-height:calc(100dvh - var(--sat) - 12px);overscroll-behavior:contain;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:var(--card);border-radius:24px 24px 0 0;border-top:1px solid var(--line2);
+  padding:0 20px calc(var(--sab) + 24px);box-shadow:0 -20px 50px rgba(0,0,0,.55)}
+.sheet.anim{animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(30%);opacity:.3}}
+.sheet-head{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;justify-content:center;padding:10px 0 6px}
+.sheet-head .grab{width:38px;height:5px;border-radius:3px;background:var(--bg3)}
+.sheet-head .x{position:absolute;left:-6px;top:6px;width:44px;height:44px;border-radius:50%;background:var(--bg2);color:var(--muted);font-size:15px}
+.sheet h2{font-size:22px;margin:8px 0 14px;overflow-wrap:anywhere}
+.sheet .card,.sheet .stat,.sheet .li{background:rgba(255,255,255,.025);border-color:var(--line)}
+.err{color:var(--t-red);background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.22);border-radius:var(--r-ctl);padding:10px 14px;margin-top:12px;font-weight:600;font-size:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.6}
+.hint.warn-hint b{color:var(--t-red)}
+.warnbox{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.22);color:var(--t-amber);border-radius:var(--r-ctl);padding:12px 14px;font-size:14px}
+.dangerbox{background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.22);color:var(--t-red);border-radius:var(--r-ctl);padding:12px 14px;font-size:14px}
+.sugg{margin-top:8px}
+.sugg button{display:flex;width:100%;justify-content:space-between;padding:10px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-ctl);margin-bottom:6px}
+.svcrow{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctl);padding:12px;margin-bottom:10px}
+.svcrow label.f{margin-top:10px}
+.svcrow .grid3 input{padding-left:10px;padding-right:10px}
+@media (max-width:399px){.svcrow .grid3{grid-template-columns:1fr 1fr}.svcrow .grid3>div:last-child{grid-column:1 / -1}}
+
+/* ---------- dialog & toast ---------- */
+#dialog{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:max(24px,var(--sat)) 20px max(24px,var(--sab))}
+.dlg-bg{position:absolute;inset:0;background:rgba(0,0,0,.65);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dlg{position:relative;max-height:100%;overflow-y:auto;background:var(--card);border:1px solid var(--line2);border-radius:20px;padding:22px;width:100%;max-width:400px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.dlg h3{margin-bottom:8px;font-size:18px;overflow-wrap:anywhere}
+.dlg .dlg-ic{width:52px;height:52px;margin:2px auto 12px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.26);color:var(--t-red)}
+.dlg .dlg-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dlg.has-ic h3,.dlg.has-ic>p{text-align:center}
+.dlg-extra{margin:-6px 0 18px}.dlg-extra>*+*{margin-top:10px}.dlg-extra .hint{margin-top:10px}
+.dlg p{margin:0 0 18px;white-space:pre-line;color:var(--muted);font-size:15px}
+.dlg-btns{display:flex;gap:10px}.dlg-btns .btn{flex:1}
+#toast{position:fixed;left:calc(var(--gut) + 16px);right:calc(var(--gut) + 16px);z-index:70;bottom:calc(var(--nav-h) + var(--sab) + 12px);display:flex;align-items:center;gap:10px;
+  background:rgba(28,28,33,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--text);border:1px solid var(--line2);
+  border-radius:16px;padding:8px;box-shadow:0 12px 40px rgba(0,0,0,.55);font-weight:600;font-size:15px;min-height:56px;
+  overflow:hidden;touch-action:none;cursor:pointer;animation:toastIn .3s cubic-bezier(.2,.8,.2,1)}
+#toast.out{animation:toastOut .24s ease forwards;pointer-events:none}
+#toast .tbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#B8962E,#D4AF37,#F3DC8A);
+  transform-origin:right center;animation:tbar linear forwards;pointer-events:none}
+@keyframes toastIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes tbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){#toast,#toast.out{animation-duration:.01s}}
+body.has-abar #toast{bottom:calc(var(--nav-h) + var(--abar-h) + var(--sab) + 8px)}
+#toast span{flex:1;padding:0 8px}
+#toast .tbtn{background:var(--gold);color:var(--on-gold);border-radius:10px;padding:0 14px;min-height:44px;font-weight:700}
+.credit{margin:-15px 0 20px;text-align:center;direction:ltr;font-size:11.5px;letter-spacing:.08em;color:#8A8A93}
+.credit b{color:#FF6B00;font-weight:500}
+/* ---------- Kurdish date picker ---------- */
+.datefield{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-ctl);text-align:right}
+.datefield svg{width:20px;height:20px;flex:none;color:var(--gold);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.datefield span{flex:1;min-width:0;font-weight:600;font-size:16px;line-height:1.4}
+.datefield small{color:var(--faint);font-size:12px}
+#dpick{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;padding:max(16px,var(--sat)) 12px max(16px,var(--sab))}
+.dp-bg{position:absolute;inset:0;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dp{position:relative;width:100%;max-width:360px;max-height:100%;overflow-y:auto;background:#151518;border:1px solid #24242A;border-radius:16px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:dpIn .18s ease}
+@keyframes dpIn{from{opacity:0;transform:scale(.96)}}
+.dp-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.dp-nav{flex:none;width:44px;height:44px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:22px;line-height:1;color:var(--muted)}
+.dp-title{flex:1;height:44px;border-radius:12px;font-weight:700;font-size:16px}
+.dp-caret{font-size:10px;color:var(--gold);margin-right:4px}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dp-wd{margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.dp-wd button{width:100%;padding:0;border-radius:10px;cursor:pointer;transition:background-color .15s,color .15s,box-shadow .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;font-size:11px;font-weight:700;color:var(--muted);line-height:1.25;text-align:center}
+.dp-wd small{font-size:9.5px;font-weight:500;color:var(--faint);transition:color .15s}
+.dp-wd button:last-child{color:var(--gold)}
+.dp-wd button:active{background:rgba(212,175,55,.18)}
+@media (hover:hover){.dp-wd button:hover{background:rgba(212,175,55,.10);color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--gold-line)}.dp-wd button:hover small{color:var(--gold)}}
+.dp-day{min-height:42px;height:42px;border-radius:12px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;color:var(--text);transition:background-color .12s}
+.dp-day.today{box-shadow:inset 0 0 0 1px var(--gold-line);color:var(--gold-hi)}
+.dp-day.on{background:#D4AF37;color:#0A0A0B;font-weight:800;box-shadow:none}
+.dp-day:active{background:var(--bg3)}
+.dp-months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dp-months button{min-height:48px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.dp-months button.on{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.dp-sel{margin:12px 0 10px;text-align:center;color:var(--gold-hi);font-size:14px;font-weight:600}
+.dp-foot{display:flex;gap:8px}.dp-foot .btn{flex:1;min-height:46px}
+@media (hover:hover){.dp-day:hover,.dp-title:hover{background:var(--bg2)}.dp-day.on:hover{background:var(--gold-hi)}}
+/* ---------- Kurdish time picker ---------- */
+.tp-big{text-align:center;margin:2px 0 12px;font-size:34px;font-weight:800;color:var(--gold-hi);letter-spacing:-.01em;line-height:1.2}
+.tp-big small{font-size:16px;font-weight:700;color:var(--muted);margin-right:6px}
+.tp-lbl{color:var(--muted);font-size:12px;font-weight:700;margin:12px 2px 6px}
+.tp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.tp-grid button{min-height:42px;height:42px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.tp-grid button.on{background:#D4AF37;color:#0A0A0B;border-color:transparent;font-weight:800}
+.tp-period{margin-bottom:2px}
+.tp-period button{min-height:42px;font-size:14px}
+@media (hover:hover){.tp-grid button:hover{border-color:var(--line2)}.tp-grid button.on:hover{background:var(--gold-hi)}}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
+[data-act]:not(button):not(.sheet-bg):not(.dlg-bg):not(.dp-bg){cursor:pointer}
+/* ---------- PIN lock ---------- */
+#lock{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2dvh,16px);
+  background:radial-gradient(120% 60% at 50% 0%,rgba(212,175,55,.09),transparent 62%),#0C0C0E;
+  padding:max(20px,var(--sat)) 20px max(20px,var(--sab));overflow-y:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html.locked #lock,#lock.open{display:flex}
+#lock{justify-content:flex-start}#lock>:first-child{margin-top:auto}#lock>:last-child{margin-bottom:auto} /* centred, but never cut off at the top */
+#lock.in{animation:lkIn .28s ease}
+#lock.out{animation:lkOut .38s ease forwards;pointer-events:none}
+@keyframes lkIn{from{opacity:0;transform:scale(.985)}}
+@keyframes lkOut{to{opacity:0;transform:scale(1.03)}}
+html.locked body>:not(#lock):not(#splash):not(#dialog):not(script){visibility:hidden}
+html.locked #dialog{z-index:160}
+.lk-logo{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 14px rgba(212,175,55,.42))}
+.lk-logo *{fill:none;stroke:url(#lkGold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lk-word{direction:ltr;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;font-weight:700;
+  font-size:19px;letter-spacing:.34em;margin-left:.34em;color:var(--gold);text-shadow:0 0 18px rgba(212,175,55,.35)}
+.lk-title{font-size:15px;font-weight:600;color:var(--muted);text-align:center;min-height:1.65em;margin-top:clamp(4px,2dvh,18px)}
+.lk-dots{display:flex;gap:20px;direction:ltr;padding:6px 0}
+.lk-dots i{width:15px;height:15px;border-radius:50%;border:1.6px solid rgba(212,175,55,.5);transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+.lk-dots i.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px rgba(212,175,55,.75),0 0 2px rgba(212,175,55,.9);transform:scale(1.1)}
+.lk-dots.bad i{border-color:var(--t-red)}
+.lk-dots.bad i.on{background:var(--t-red);box-shadow:0 0 12px rgba(239,68,68,.55)}
+.lk-dots.shake{animation:lkShake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes lkShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+.lk-err{min-height:22px;font-size:14px;color:var(--t-red);text-align:center;opacity:0;transition:opacity .2s}
+.lk-err.show{opacity:1}
+.lk-pad{--k:min(74px,19vw,10.4dvh);display:grid;grid-template-columns:repeat(3,var(--k));gap:clamp(10px,1.9dvh,18px) clamp(20px,7vw,30px);direction:ltr;transition:opacity .2s}
+.lk-pad.wait{opacity:.35;pointer-events:none}
+.lk-pad button{width:var(--k);height:var(--k);border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);
+  font-family:inherit;font-size:calc(var(--k) * .37);font-weight:500;line-height:1;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;padding:0;transition:background .12s,border-color .12s,transform .08s}
+.lk-pad button:active,.lk-pad button.hit{background:var(--gold-soft);border-color:var(--gold-line);transform:scale(.93)}
+@media (hover:hover){.lk-pad button:hover{border-color:var(--gold-line)}}
+.lk-pad button.ghost{background:none;border-color:transparent;color:var(--muted)}
+.lk-pad button.ghost svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lk-pad .sp{visibility:hidden}
+.lk-link{background:none;border:0;color:var(--faint);font:inherit;font-size:13px;padding:10px 14px;min-height:44px;cursor:pointer}
+@media (hover:hover){.lk-link:hover{color:var(--gold)}}
+.lk-box{max-width:340px;text-align:center;display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.lk-box p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+/* settings switch */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:600}
+.switch{flex:none;position:relative;width:54px;height:32px;border-radius:999px;border:1px solid var(--line2);background:var(--bg3);padding:0;cursor:pointer;transition:background .2s,border-color .2s}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#F5F5F4;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .2s,background .2s}
+.switch[aria-checked="true"]{background:var(--gold);border-color:var(--gold)}
+.switch[aria-checked="true"]::after{transform:translateX(-22px);background:#0A0A0B}
+@media (max-height:640px){.lk-logo{width:40px;height:40px}.lk-word{font-size:16px}.lk-title{margin-top:0}.lk-dots{padding:2px 0}.lk-link{min-height:40px;padding:6px 14px}.lk-pad{--k:min(64px,18vw,9.8dvh);row-gap:10px}#lock{padding-top:max(14px,var(--sat));padding-bottom:max(14px,var(--sab))}}
+@media (prefers-reduced-motion:reduce){#lock,#lock *{animation-duration:.01s!important}}
+[hidden]{display:none!important}
+</style>
+<script>try{if(localStorage.getItem('rf-lock')==='1')document.documentElement.classList.add('locked')}catch(e){}</script>
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <svg class="sp-icon" viewBox="0 0 64 64"><defs><linearGradient id="spGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3DC8A"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#9C7A1F"/></linearGradient></defs>
+    <circle cx="18" cy="47" r="8"/><circle cx="46" cy="47" r="8"/><path d="M23.6 41.2 47 8M40.4 41.2 17 8"/><circle cx="32" cy="27.6" r="1.4"/></svg>
+  <div class="sp-word">RAWA FADES</div>
+  <div class="sp-rule"></div>
+  <div class="sp-sub">Created by <b>Orange Tech</b></div>
+</div>
+<header class="top" id="top"></header>
+<main id="main"></main>
+<div id="abar"></div>
+<nav class="bnav" id="nav">
+  <button data-act="nav" data-page="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.2"/></svg>ئەمڕۆ</button>
+  <button data-act="nav" data-page="customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.3 4.5 2.4 4.5 5.8"/></svg>مشتەری</button>
+  <button data-act="nav" data-page="debts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><path d="M3 10h18M7 15h4"/></svg>قەرز</button>
+  <button data-act="nav" data-page="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20V10M3 20h18"/></svg>حیساب</button>
+  <button data-act="nav" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>ڕێکخستن</button>
+</nav>
+<div id="sheet" hidden></div>
+<div id="dialog" hidden></div>
+<div id="dpick" hidden></div>
+<div id="toast" hidden></div>
+<div id="lock" role="dialog" aria-modal="true" aria-label="قوفڵی ئەپ"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script id="core">
+/* ===== Core: pure logic, no DOM. Tested in Node by extracting this block. ===== */
+const Core = (() => {
+  'use strict';
+  const STORES = ['customers', 'appointments', 'sales', 'payments', 'expenses'];
+  const pad = (n) => String(n).padStart(2, '0');
+  const AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
+
+  function latinDigits(s) {
+    return String(s == null ? '' : s).replace(/[٠-٩۰-۹]/g, (ch) => {
+      let i = AR.indexOf(ch); if (i < 0) i = FA.indexOf(ch); return String(i);
+    });
+  }
+  function toMin(t) { const p = String(t || '0:0').split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); }
+  function hhmm(min) { min = ((min % 1440) + 1440) % 1440; return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
+  /* Working range in minutes of the work-day. Close <= open means it ends after midnight. */
+  function workRange(s) { const o = toMin(s.openTime); let c = toMin(s.closeTime); if (c <= o) c += 1440; return [o, c]; }
+  function inputTimeToStart(t, s) { let m = toMin(t); const [o, c] = workRange(s); if (m < o && m + 1440 <= c) m += 1440; return m; }
+
+  /* ---- dates (local, 'YYYY-MM-DD') ---- */
+  function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseKey(k) { const [y, m, d] = String(k).split('-').map(Number); return new Date(y, m - 1, d); }
+  function addDays(k, n) { const d = parseKey(k); d.setDate(d.getDate() + n); return dateKey(d); }
+  function weekStartKey(k) { const d = parseKey(k); d.setDate(d.getDate() - ((d.getDay() + 1) % 7)); return dateKey(d); } // Saturday
+  function monthStartKey(k) { return String(k).slice(0, 8) + '01'; }
+  function monthEndKey(k) { const d = parseKey(k); return dateKey(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }
+  function apptDate(a) { const d = parseKey(a.date); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, a.start); }
+  /* Work after midnight belongs to the previous work-day. */
+  function businessDay(now, s) {
+    const [, c] = workRange(s); const m = now.getHours() * 60 + now.getMinutes();
+    if (c > 1440 && m < c - 1440) { const d = new Date(now); d.setDate(d.getDate() - 1); return dateKey(d); }
+    return dateKey(now);
+  }
+
+  /* ---- appointments ---- */
+  const ACTIVE = ['booked', 'done'];
+  const isActive = (a) => ACTIVE.indexOf(a.status) >= 0;
+  const overlaps = (s1, e1, s2, e2) => s1 < e2 && s2 < e1;
+  function findConflict(appts, date, start, duration, ignoreId) {
+    for (const a of appts) {
+      if (a.date !== date || a.id === ignoreId || !isActive(a)) continue;
+      if (overlaps(start, start + duration, a.start, a.start + a.duration)) return a;
+    }
+    return null;
+  }
+  function checkBooking(appts, s, o) {
+    if (!(o.duration > 0)) return { ok: false, reason: 'duration' };
+    if (!(o.start >= 0)) return { ok: false, reason: 'time' };
+    const [op, cl] = workRange(s);
+    if (o.start < op || o.start + o.duration > cl) return { ok: false, reason: 'hours' };
+    const conflict = findConflict(appts, o.date, o.start, o.duration, o.ignoreId);
+    if (conflict) return { ok: false, reason: 'overlap', conflict };
+    return { ok: true };
+  }
+  function slotStarts(s) {
+    const [o, c] = workRange(s); const step = Math.max(5, Number(s.slotLen) || 30); const out = [];
+    for (let t = o; t < c; t += step) out.push(t);
+    return out;
+  }
+  /* Grid starts plus the end time of each appointment, so no minute is wasted. */
+  function freeStarts(appts, s, date, duration, ignoreId) {
+    const set = new Set(slotStarts(s));
+    for (const a of appts) if (a.date === date && isActive(a) && a.id !== ignoreId) set.add(a.start + a.duration);
+    return [...set].sort((x, y) => x - y)
+      .filter((t) => checkBooking(appts, s, { date, start: t, duration, ignoreId }).ok);
+  }
+  function displayStatus(a, nowMs, lateMin) {
+    if (a.status === 'booked' && nowMs >= apptDate(a).getTime() + (Number(lateMin) || 0) * 60000) return 'late';
+    return a.status;
+  }
+
+  /* ---- phone / money ---- */
+  function normPhone(p) {
+    let d = latinDigits(p).replace(/\D/g, '');
+    if (!d) return '';
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('964')) { d = d.slice(3); if (d.startsWith('0')) d = d.slice(1); }
+    else if (d.startsWith('0')) d = d.slice(1);
+    return d.length >= 9 ? '964' + d : d;
+  }
+  function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+  function parseAmount(s) { const d = latinDigits(s).replace(/[^\d]/g, ''); return d ? parseInt(d, 10) : 0; }
+  function splitPayment(price, mode, cashPart) {
+    price = Math.round(Number(price) || 0);
+    if (!(price > 0)) return { error: 'price' };
+    if (mode === 'cash') return { cash: price, debt: 0 };
+    if (mode === 'debt') return { cash: 0, debt: price };
+    cashPart = Math.round(Number(cashPart) || 0);
+    if (!(cashPart > 0) || cashPart >= price) return { error: 'partial' };
+    return { cash: cashPart, debt: price - cashPart };
+  }
+
+  /* ---- debts ---- */
+  function customerDebt(cid, sales, payments) {
+    let d = 0;
+    for (const s of sales) if (s.customerId === cid) d += s.debt || 0;
+    for (const p of payments) if (p.customerId === cid) d -= p.amount || 0;
+    return d;
+  }
+  function allDebts(sales, payments) {
+    const m = new Map();
+    for (const s of sales) if (s.customerId && s.debt) m.set(s.customerId, (m.get(s.customerId) || 0) + s.debt);
+    for (const p of payments) if (p.customerId) m.set(p.customerId, (m.get(p.customerId) || 0) - p.amount);
+    return m;
+  }
+  function ledger(cid, sales, payments) {
+    const rows = [];
+    for (const s of sales) if (s.customerId === cid && s.debt > 0)
+      rows.push({ id: s.id, ts: s.ts, date: s.date, type: 'debt', amount: s.debt, note: s.serviceName + (s.cash ? ' (کاش ' + fmt(s.cash) + ')' : '') });
+    for (const p of payments) if (p.customerId === cid)
+      rows.push({ id: p.id, ts: p.ts, date: p.date, type: 'repay', amount: p.amount, note: p.note || '' });
+    rows.sort((a, b) => a.ts - b.ts);
+    let bal = 0;
+    for (const r of rows) { bal += r.type === 'debt' ? r.amount : -r.amount; r.balance = bal; }
+    return rows;
+  }
+  function validateRepay(amount, owed) {
+    if (!(amount > 0)) return 'zero';
+    if (amount > owed) return 'exceeds';
+    return null;
+  }
+
+  /* ---- accounts ---- */
+  const HAIR = ['hair', 'both', 'child'], BEARD = ['beard', 'both'];
+  function summarize(from, to, d) {
+    const inR = (k) => k >= from && k <= to;
+    const r = { servicesCash: 0, repaid: 0, newDebt: 0, gross: 0, expenses: 0, count: 0, hair: 0, beard: 0 };
+    for (const s of d.sales) if (inR(s.date)) {
+      r.count++; r.servicesCash += s.cash; r.newDebt += s.debt; r.gross += s.price;
+      if (HAIR.indexOf(s.kind) >= 0) r.hair++;
+      if (BEARD.indexOf(s.kind) >= 0) r.beard++;
+    }
+    for (const p of d.payments) if (inR(p.date)) r.repaid += p.amount;
+    for (const e of d.expenses) if (inR(e.date)) r.expenses += e.amount;
+    r.cashIncome = r.servicesCash + r.repaid;
+    r.net = r.cashIncome - r.expenses;
+    return r;
+  }
+
+  /* ---- templates / calendar ---- */
+  function fillTemplate(t, vars) {
+    return String(t).replace(/\{([^{}]+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k.trim()) ? vars[k.trim()] : m));
+  }
+  const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const icsLocal = (d) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+  const icsUTC = (d) => d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z';
+  function fold(line) {
+    const enc = new TextEncoder(); const out = []; let cur = '', bytes = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (bytes + b > 73) { out.push(cur); cur = ' '; bytes = 1; }
+      cur += ch; bytes += b;
+    }
+    out.push(cur); return out.join('\r\n');
+  }
+  function buildICS(o) {
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dalak Barber//CKB', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT', 'UID:' + o.uid, 'DTSTAMP:' + icsUTC(o.stamp), 'DTSTART:' + icsLocal(o.start), 'DTEND:' + icsLocal(o.end),
+      'SUMMARY:' + icsEsc(o.title)];
+    if (o.desc) L.push('DESCRIPTION:' + icsEsc(o.desc));
+    const am = Number(o.alarmMin) || 0;
+    L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(o.title), 'TRIGGER:' + (am > 0 ? '-PT' + am + 'M' : 'PT0M'), 'END:VALARM');
+    L.push('END:VEVENT', 'END:VCALENDAR');
+    return L.map(fold).join('\r\n') + '\r\n';
+  }
+
+  /* ---- backup ---- */
+  const APP_ID = 'dalak-barber', FORMAT = 1;
+  function buildBackup(data, settings, exportedAt) {
+    const out = { app: APP_ID, format: FORMAT, exportedAt, settings: JSON.parse(JSON.stringify(settings)), data: {} };
+    for (const s of STORES) out.data[s] = (data[s] || []).slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map((o) => JSON.parse(JSON.stringify(o)));
+    return out;
+  }
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  function validateBackup(obj) {
+    const errors = [];
+    if (!obj || typeof obj !== 'object') return { ok: false, errors: ['not-object'] };
+    if (obj.app !== APP_ID) errors.push('app');
+    if (obj.format !== FORMAT) errors.push('format');
+    if (!obj.settings || typeof obj.settings !== 'object' || !Array.isArray(obj.settings.services)) errors.push('settings');
+    if (!obj.data || typeof obj.data !== 'object') { errors.push('data'); return { ok: false, errors }; }
+    const counts = {};
+    for (const s of STORES) {
+      const list = obj.data[s];
+      if (!Array.isArray(list)) { errors.push(s + ':missing'); continue; }
+      counts[s] = list.length;
+      const ids = new Set();
+      list.forEach((o, i) => {
+        const bad = (why) => errors.push(s + '[' + i + ']:' + why);
+        if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !o.id) return bad('id');
+        if (ids.has(o.id)) bad('dup'); ids.add(o.id);
+        if (s === 'customers' && typeof o.name !== 'string') bad('name');
+        if (s === 'appointments' && (!isDate(o.date) || !isNum(o.start) || !isNum(o.duration))) bad('fields');
+        if (s === 'sales' && (!isDate(o.date) || !isNum(o.price) || !isNum(o.cash) || !isNum(o.debt) || o.cash + o.debt !== o.price)) bad('money');
+        if (s === 'payments' && (!isDate(o.date) || !isNum(o.amount) || !(o.amount > 0) || typeof o.customerId !== 'string')) bad('amount');
+        if (s === 'expenses' && (!isDate(o.date) || !isNum(o.amount))) bad('amount');
+      });
+    }
+    let debt = 0;
+    if (!errors.length) for (const v of allDebts(obj.data.sales, obj.data.payments).values()) debt += v;
+    return { ok: errors.length === 0, errors, counts, debt };
+  }
+
+  /* SHA-256 → hex. Same result as crypto.subtle; used only where Web Crypto is missing (non-https). */
+  function sha256Hex(str) {
+    const K = [], H = [], frac = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
+    for (let n = 2, c = 0; c < 64; n++) {
+      let prime = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { prime = false; break; }
+      if (prime) { if (c < 8) H[c] = frac(Math.sqrt(n)); K[c++] = frac(Math.cbrt(n)); }
+    }
+    const b = Array.from(new TextEncoder().encode(String(str))), bits = b.length * 8;
+    b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+    for (let i = 7; i >= 0; i--) b.push(i >= 4 ? 0 : (bits >>> (i * 8)) & 255);
+    const w = new Array(64), rot = (x, r) => (x >>> r) | (x << (32 - r));
+    for (let o = 0; o < b.length; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];
+      for (let i = 16; i < 64; i++) {
+        const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let [a, bb, cc, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & bb) ^ (a & cc) ^ (bb & cc))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = bb; bb = a; a = (t1 + t2) | 0;
+      }
+      [a, bb, cc, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+    }
+    return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  return {
+    STORES, pad, latinDigits, toMin, hhmm, workRange, inputTimeToStart, dateKey, parseKey, addDays, weekStartKey,
+    monthStartKey, monthEndKey, apptDate, businessDay, isActive, overlaps, findConflict, checkBooking, slotStarts, freeStarts,
+    displayStatus, normPhone, fmt, parseAmount, splitPayment, customerDebt, allDebts, ledger, validateRepay, summarize,
+    fillTemplate, buildICS, buildBackup, validateBackup, sha256Hex
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+</script>
+
+<script id="app">
+(() => {
+'use strict';
+const C = Core;
+const APP_VERSION = '1.2.2';
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const money = (n) => '<span class="num">' + C.fmt(n) + '</span><small class="cur">د.ع</small>';
+const moneyTxt = (n) => C.fmt(n) + ' د.ع';
+const uid = () => (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+const DAYS = ['یەکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'هەینی', 'شەممە'];
+const MONTHS = ['کانوونی دووەم', 'شوبات', 'ئازار', 'نیسان', 'ئایار', 'حوزەیران', 'تەمموز', 'ئاب', 'ئەیلوول', 'تشرینی یەکەم', 'تشرینی دووەم', 'کانوونی یەکەم'];
+const fmtDate = (k) => { const d = C.parseKey(k); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+const fmtDateLong = (k) => { const d = C.parseKey(k); return DAYS[d.getDay()] + '، ' + d.getDate() + 'ی ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
+const fmtDateShort = (k) => { const d = C.parseKey(k); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+function fmtTime(min) {
+  min = ((Math.round(min) % 1440) + 1440) % 1440;
+  const h = Math.floor(min / 60), m = min % 60;
+  return (h % 12 || 12) + ':' + C.pad(m) + ' ' + (h < 12 ? 'پ.ن' : 'د.ن');
+}
+const fmtTs = (ts) => { const d = new Date(ts); return fmtDateShort(C.dateKey(d)) + ' ' + fmtTime(d.getHours() * 60 + d.getMinutes()); };
+
+const STATUS_TXT = { free: 'بەتاڵ', booked: 'گیراو', done: 'تەواوبوو', late: 'دواکەوتوو', noshow: 'نەهات' };
+const KIND_TXT = { hair: 'قژ', beard: 'ڕیش', both: 'قژ و ڕیش', child: 'منداڵ', other: 'تر' };
+const MODE_TXT = { cash: 'کاش', debt: 'قەرز', part: 'بەشێک کاش + قەرز' };
+
+const DEFAULTS = {
+  shopName: 'Rawa Fades',
+  openTime: '10:00', closeTime: '00:00', slotLen: 30, lateMinutes: 10,
+  prices: [7000, 8000, 10000, 15000],
+  services: [
+    { id: 'hair', name: 'قژ', duration: 30, price: 10000, kind: 'hair' },
+    { id: 'beard', name: 'ڕیش', duration: 15, price: 7000, kind: 'beard' },
+    { id: 'both', name: 'قژ و ڕیش', duration: 45, price: 15000, kind: 'both' },
+    { id: 'child', name: 'منداڵ', duration: 20, price: 8000, kind: 'child' },
+    { id: 'face', name: 'پاککردنەوەی دەموچاو', duration: 20, price: 10000, kind: 'other' }
+  ],
+  waTemplate: 'سڵاو {ناو} 👋\nبیرخستنەوەی نۆرەکەت لە {دووکان}:\n📅 {ڕێکەوت}\n⏰ کاتژمێر {کات}\n✂️ {خزمەت}\nتکایە بە کات وەرە. سوپاس 🙏',
+  vipVisits: 8, calAlarm: 30, pinLock: null, autoLock: 1,
+  expenseCats: ['گوێزان', 'کارەبا', 'کرێ', 'ئاو', 'کەرەستە', 'خواردن', 'تر']
+};
+const BACKUP_DAYS = 7;
+
+/* ================= IndexedDB ================= */
+const DB_NAME = 'dalak-barber', DB_VER = 1;
+let db = null, S = null, lastBackup = null;
+const M = {}; C.STORES.forEach((s) => { M[s] = new Map(); });
+const arr = (s) => [...M[s].values()];
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => {
+      const d = r.result; // only ADD stores — never delete user data on upgrade
+      if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv', { keyPath: 'key' });
+      for (const s of C.STORES) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('blocked'));
+  });
+}
+const reqP = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const txDone = (t) => new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort')); });
+
+function mergeSettings(st) {
+  const s = Object.assign(clone(DEFAULTS), st || {});
+  if (s.shopName === 'دەلاکخانە') s.shopName = DEFAULTS.shopName; // old default name → new brand (display only)
+  if (!Array.isArray(s.services) || !s.services.length) s.services = clone(DEFAULTS.services);
+  if (!Array.isArray(s.prices)) s.prices = clone(DEFAULTS.prices);
+  if (!Array.isArray(s.expenseCats) || !s.expenseCats.length) s.expenseCats = clone(DEFAULTS.expenseCats);
+  if ([-1, 0, 1, 5, 15].indexOf(Number(s.autoLock)) < 0) s.autoLock = DEFAULTS.autoLock; else s.autoLock = Number(s.autoLock);
+  const pl = s.pinLock; // { v, salt, hash } — never the PIN itself
+  s.pinLock = pl && typeof pl.hash === 'string' && /^[0-9a-f]{64}$/.test(pl.hash) && typeof pl.salt === 'string' ? { v: 1, salt: pl.salt, hash: pl.hash } : null;
+  return s;
+}
+async function loadAll() {
+  const t = db.transaction(['kv'].concat(C.STORES), 'readonly');
+  const ps = C.STORES.map((s) => reqP(t.objectStore(s).getAll()));
+  const kvP = reqP(t.objectStore('kv').getAll());
+  const res = await Promise.all(ps); const kv = await kvP;
+  C.STORES.forEach((s, i) => { M[s].clear(); res[i].forEach((o) => M[s].set(o.id, o)); });
+  const k = {}; kv.forEach((x) => { k[x.key] = x.value; });
+  S = mergeSettings(k.settings);
+  lastBackup = k.lastBackup || null;
+}
+async function applyChanges(changes) {
+  if (!changes.length) return;
+  const stores = [...new Set(changes.map((c) => c.store))];
+  const t = db.transaction(stores, 'readwrite');
+  for (const c of changes) { const os = t.objectStore(c.store); if (c.put) os.put(c.put); else os.delete(c.del); }
+  await txDone(t);
+  for (const c of changes) { if (c.put) M[c.store].set(c.put.id, clone(c.put)); else M[c.store].delete(c.del); }
+}
+async function kvSet(key, value) { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put({ key, value }); await txDone(t); }
+const saveSettings = () => kvSet('settings', S);
+async function replaceAll(data, settings) {
+  const t = db.transaction(['kv'].concat(C.STORES), 'readwrite');
+  for (const s of C.STORES) { const os = t.objectStore(s); os.clear(); for (const o of data[s]) os.put(o); }
+  t.objectStore('kv').put({ key: 'settings', value: settings });
+  await txDone(t);
+  await loadAll();
+}
+function memData() { const d = {}; C.STORES.forEach((s) => { d[s] = arr(s); }); return d; }
+
+/* commit = write + remember "before" so the toast can undo it */
+let pendingUndo = null;
+async function commit(changes, label) {
+  changes = changes.filter(Boolean);
+  const undo = changes.map((c) => { const id = c.put ? c.put.id : c.del; const b = M[c.store].get(id); return { store: c.store, id, before: b ? clone(b) : null }; });
+  try { await applyChanges(changes); }
+  catch (e) { alertBox('پاشەکەوت نەکرا: ' + (e && e.message ? e.message : e), 'هەڵە'); throw e; }
+  render();
+  if (label) toast(label, { undo });
+}
+async function doUndo() {
+  const u = pendingUndo; if (!u) return;
+  pendingUndo = null; hideToast();
+  await applyChanges(u.map((x) => (x.before ? { store: x.store, put: x.before } : { store: x.store, del: x.id })));
+  closeSheet(); render(); toast('گەڕێنرایەوە ↩︎');
+}
+
+/* ================= helpers ================= */
+const svcById = (id) => S.services.find((s) => s.id === id) || null;
+const todayKey = () => C.businessDay(new Date(), S);
+function findOrCreateCustomer(name, phone) {
+  name = (name || '').trim(); phone = (phone || '').trim();
+  const np = C.normPhone(phone);
+  const list = arr('customers');
+  let c = np ? list.find((x) => x.phone && C.normPhone(x.phone) === np) : null;
+  if (!c && name) c = list.find((x) => x.name.trim() === name && (!np || !x.phone));
+  if (c) {
+    if (phone && !c.phone) { const u = Object.assign(clone(c), { phone }); return { c: u, change: { store: 'customers', put: u } }; }
+    return { c, change: null };
+  }
+  if (!name && !np) return { c: null, change: null };
+  c = { id: uid(), name: name || phone, phone, createdAt: Date.now() };
+  return { c, change: { store: 'customers', put: c } };
+}
+function custAgg() {
+  const m = new Map();
+  for (const c of M.customers.values()) m.set(c.id, { visits: 0, last: 0, noShows: 0, debt: 0 });
+  for (const s of M.sales.values()) { const x = m.get(s.customerId); if (x) { x.visits++; x.last = Math.max(x.last, s.ts); } }
+  for (const a of M.appointments.values()) { const x = m.get(a.customerId); if (x && a.status === 'noshow') x.noShows++; }
+  for (const [id, d] of C.allDebts(arr('sales'), arr('payments'))) { const x = m.get(id); if (x) x.debt = d; }
+  return m;
+}
+const isVip = (st) => st && st.visits >= (Number(S.vipVisits) || 8);
+function lateList() {
+  const now = Date.now(), from = C.addDays(todayKey(), -2);
+  return arr('appointments').filter((a) => a.date >= from && C.displayStatus(a, now, S.lateMinutes) === 'late')
+    .sort((a, b) => C.apptDate(a) - C.apptDate(b));
+}
+function needBackup() {
+  const hasData = M.sales.size || M.customers.size || M.appointments.size || M.expenses.size;
+  if (!hasData) return false;
+  if (!lastBackup) return true;
+  return Date.now() - new Date(lastBackup).getTime() > BACKUP_DAYS * 86400000;
+}
+function waText(a) {
+  const d = C.apptDate(a);
+  return C.fillTemplate(S.waTemplate, {
+    'ناو': a.name || '', 'کات': fmtTime(d.getHours() * 60 + d.getMinutes()), 'ڕێکەوت': fmtDate(C.dateKey(d)),
+    'دووکان': S.shopName, 'خزمەت': a.serviceName || ''
+  });
+}
+function openWa(phone, text) {
+  const p = C.normPhone(phone);
+  if (!p) { alertBox('ژمارەی مۆبایلی ئەم مشتەرییە تۆمار نەکراوە.'); return; }
+  const a = document.createElement('a');
+  a.href = 'https://wa.me/' + p + (text ? '?text=' + encodeURIComponent(text) : '');
+  a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function downloadFile(file) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a'); a.href = url; a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+/* Must be called directly from a tap (no await before it) so iOS allows the share sheet. */
+async function shareOrDownload(file, title) {
+  if (navigator.canShare && navigator.share) {
+    let can = false; try { can = navigator.canShare({ files: [file] }); } catch (e) { can = false; }
+    if (can) {
+      try { await navigator.share({ files: [file], title }); return true; }
+      catch (e) { if (e && e.name === 'AbortError') return false; }
+    }
+  }
+  downloadFile(file); return true;
+}
+
+/* ================= UI primitives ================= */
+let toastTimer = null, toastOutTimer = null;
+const UNDO_MS = 5000; // undo window (and the gold progress bar) — strictly 5 s
+function toast(msg, opt) {
+  opt = opt || {};
+  const el = $('#toast');
+  clearTimeout(toastTimer); clearTimeout(toastOutTimer); // a new toast always cancels the previous one's timers
+  const ms = opt.sticky ? 0 : opt.undo ? UNDO_MS : 2600;
+  el.innerHTML = '<span>' + esc(msg) + '</span>' +
+    (opt.undo ? '<button class="tbtn" data-act="undo">↩︎ گەڕاندنەوە</button>' : '') +
+    (opt.action ? '<button class="tbtn" data-act="' + opt.action + '">' + esc(opt.actionLabel) + '</button>' : '') +
+    (opt.undo ? '<i class="tbar" style="animation-duration:' + ms + 'ms"></i>' : '');
+  el.classList.remove('out', 'drag'); el.style.transform = ''; el.style.opacity = ''; el.style.transition = '';
+  el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; // restart the slide-in
+  el.hidden = false;
+  pendingUndo = opt.undo || null;
+  if (ms) toastTimer = setTimeout(() => hideToast(), ms);
+}
+/* Slide down + fade out, then hide. instant = no animation. */
+function hideToast(instant) {
+  const el = $('#toast');
+  clearTimeout(toastTimer); clearTimeout(toastOutTimer);
+  pendingUndo = null;
+  if (el.hidden) return;
+  const done = () => { el.hidden = true; el.classList.remove('out', 'drag'); el.style.transform = ''; el.style.opacity = ''; el.style.transition = ''; };
+  if (instant) return done();
+  el.classList.add('out');
+  toastOutTimer = setTimeout(done, 240);
+}
+/* Tap the toast (not its button) or swipe it sideways/down to dismiss early. */
+(() => {
+  const el = $('#toast'); let g = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    g = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+    el.classList.add('drag'); el.style.transition = 'none';
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!g) return;
+    g.dx = e.clientX - g.x; g.dy = Math.max(0, e.clientY - g.y);
+    el.style.transform = 'translate(' + g.dx + 'px,' + g.dy + 'px)';
+    el.style.opacity = String(Math.max(0.2, 1 - (Math.abs(g.dx) + g.dy) / 220));
+  });
+  const end = () => {
+    if (!g) return;
+    const { dx, dy } = g; g = null;
+    const moved = Math.abs(dx) + dy;
+    el.style.transition = 'transform .22s ease, opacity .22s ease';
+    if (moved < 8 || Math.abs(dx) > 70 || dy > 40) { // tap or a real swipe → dismiss
+      if (moved >= 8) { el.style.transform = Math.abs(dx) > dy ? 'translateX(' + (dx > 0 ? 120 : -120) + '%)' : 'translateY(120%)'; el.style.opacity = '0'; }
+      clearTimeout(toastTimer); pendingUndo = null;
+      if (moved < 8) hideToast(); else toastOutTimer = setTimeout(() => hideToast(true), 220);
+    } else { el.style.transform = ''; el.style.opacity = ''; setTimeout(() => el.classList.remove('drag'), 220); }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+})();
+
+function dialog(o) {
+  return new Promise((res) => {
+    const el = $('#dialog');
+    el.innerHTML = '<div class="dlg-bg"></div><div class="dlg' + (o.icon ? ' has-ic' : '') + '" role="alertdialog">' +
+      (o.icon ? '<div class="dlg-ic">' + svg(o.icon) + '</div>' : '') +
+      (o.title ? '<h3>' + esc(o.title) + '</h3>' : '') + '<p>' + esc(o.msg) + '</p>' + (o.extra ? '<div class="dlg-extra">' + o.extra + '</div>' : '') + '<div class="dlg-btns">' +
+      (o.cancel ? '<button class="btn" data-r="0">' + esc(o.cancel) + '</button>' : '') +
+      '<button class="btn ' + (o.danger ? 'danger solid' : 'primary') + '" data-r="1">' + esc(o.ok || 'باشە') + '</button></div></div>';
+    el.hidden = false;
+    const fb = el.querySelector('[data-r="0"]') || el.querySelector('[data-r="1"]'); if (fb) fb.focus({ preventScroll: true });
+    el.onclick = (e) => {
+      const b = e.target.closest('[data-r]'); if (!b) return;
+      e.stopPropagation(); el.hidden = true; el.innerHTML = ''; el.onclick = null; res(b.dataset.r === '1');
+    };
+  });
+}
+const confirmBox = (msg, ok, danger, title) => dialog({ title, msg, ok: ok || 'بەڵێ', cancel: 'نەخێر', danger });
+const alertBox = (msg, title) => dialog({ title, msg, ok: 'باشە' });
+
+let sheetFn = null;
+function showSheet(fn) {
+  sheetFn = fn;
+  const ov = $('#sheet'); const was = !ov.hidden;
+  const prev = was && $('.sheet', ov) ? $('.sheet', ov).scrollTop : 0;
+  ov.innerHTML = '<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet' + (was ? '' : ' anim') + '" role="dialog" aria-modal="true">' +
+    '<div class="sheet-head"><div class="grab"></div><button class="x" data-act="closeSheet" aria-label="داخستن">✕</button></div>' +
+    '<div class="sheet-body">' + fn() + '</div></div>';
+  ov.hidden = false; document.body.classList.add('noscroll');
+  if (was) $('.sheet', ov).scrollTop = prev;
+}
+const rerenderSheet = () => { if (sheetFn && !$('#sheet').hidden) showSheet(sheetFn); };
+function closeSheet() { const ov = $('#sheet'); ov.hidden = true; ov.innerHTML = ''; sheetFn = null; document.body.classList.remove('noscroll'); }
+function setErr(msg) { const e = $('#sheet .err-slot'); if (e) { e.innerHTML = msg ? '<div class="err">' + esc(msg) + '</div>' : ''; if (msg) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+
+/* ================= icons & UI helpers ================= */
+const ICONS = {
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.3 4.5 2.4 4.5 5.8"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  up: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  down: '<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  scissors: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 15.8 19 3M15.8 15.8 5 3"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18M6 6l9-3 1 3"/>',
+  chat: '<path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/>',
+  gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  clock2: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/>',
+  calAdd: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
+  calOk: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15.3l2 2 4-4"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+};
+const svg = (k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>';
+const chead = (k, title, sub, tone, end) => '<div class="chead"><span class="ic' + (tone ? ' ' + tone : '') + '">' + svg(k) + '</span><div><h3>' + title + '</h3>' +
+  (sub ? '<span class="sub">' + sub + '</span>' : '') + '</div>' + (end ? '<div class="end">' + end + '</div>' : '') + '</div>';
+const estate = (k, title, text, btn, tone, sm) => '<div class="estate' + (sm ? ' sm' : '') + '"><div class="eico' + (tone ? ' ' + tone : '') + '">' + svg(k) + '</div><h4>' + title + '</h4>' +
+  (text ? '<p>' + text + '</p>' : '') + (btn || '') + '</div>';
+const dateField = (target, k) => '<button class="datefield" data-act="dpOpen" data-target="' + target + '" data-v="' + k + '">' + svg('cal') +
+  '<span>' + esc(fmtDateLong(k)) + '</span><small class="num">' + k.replace(/-/g, '/') + '</small></button>';
+const timeField = (target, hm) => '<button class="datefield" data-act="tpOpen" data-target="' + target + '" data-v="' + (hm || '') + '">' + svg('clock2') +
+  (hm ? '<span class="num">' + fmtTime(C.toMin(hm)) + '</span>' + (C.toMin(hm) % 1440 === 0 ? '<small>نیوەشەو</small>' : '') : '<span class="muted">هەڵبژاردنی کات</span>') + '</button>';
+const avatar = (name) => '<span class="av">' + esc([...(name || '').trim()][0] || '؟') + '</span>';
+const brandRow = () => {
+  const n = S.shopName || DEFAULTS.shopName, latin = /^[\x20-\x7E]+$/.test(n);
+  return '<div class="brand">' + svg('scissors') + '<span class="wm"' + (latin ? '' : ' style="letter-spacing:0;font-family:inherit"') + '>' + esc(latin ? n.toUpperCase() : n) + '</span></div>';
+};
+
+/* ================= state ================= */
+let page = 'today', day = null, accRange = 'today', custQuery = '';
+
+/* ================= render ================= */
+function render() {
+  if (!S) return;
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.page === page));
+  const debtors = [...C.allDebts(arr('sales'), arr('payments')).values()].filter((v) => v > 0).length;
+  const nb = $('#nav [data-page="debts"]');
+  nb.querySelector('.badge') && nb.querySelector('.badge').remove();
+  if (debtors) nb.insertAdjacentHTML('beforeend', '<span class="badge num">' + debtors + '</span>');
+  renderHeader();
+  const fn = { today: renderToday, customers: renderCustomers, debts: renderDebts, accounts: renderAccounts, settings: renderSettings }[page];
+  fn();
+  const abar = $('#abar');
+  if (page === 'today') {
+    abar.innerHTML = '<div class="abar"><button class="btn primary walk" data-act="walkin">✂️ مشتەری بێ نۆرە</button>' +
+      '<button class="btn newb" data-act="book">＋ نۆرە</button></div>';
+    document.body.classList.add('has-abar');
+  } else { abar.innerHTML = ''; document.body.classList.remove('has-abar'); }
+}
+
+function renderHeader() {
+  const titles = { today: 'ئەمڕۆ', customers: 'مشتەرییەکان', debts: 'قەرزەکان', accounts: 'حیسابات', settings: 'ڕێکخستنەکان' };
+  let h = brandRow();
+  if (page === 'today') {
+    const t = todayKey();
+    h += '<div class="hrow daynav"><button class="arrow" data-act="dayPrev" aria-label="ڕۆژی پێشوو">›</button>' +
+      '<button class="datepick" data-act="dpOpen" data-target="day" data-v="' + day + '"><b>' + (day === t ? 'ئەمڕۆ · ' : day === C.addDays(t, 1) ? 'سبەی · ' : day === C.addDays(t, -1) ? 'دوێنێ · ' : '') + esc(fmtDate(day)) + '</b>' +
+      '<small class="num">' + fmtDateShort(day) + '</small></button>' +
+      (day !== t ? '<button class="todaybtn" data-act="dayToday">ئەمڕۆ</button>' : '') +
+      '<button class="arrow" data-act="dayNext" aria-label="ڕۆژی دواتر">‹</button></div>';
+  } else {
+    h += '<div class="hrow"><h1>' + titles[page] + '</h1></div>';
+  }
+  const late = lateList();
+  if (late.length) {
+    const names = late.slice(0, 3).map((a) => a.name + ' (' + fmtTime(a.start) + ')').join('، ');
+    h += '<button class="banner late" data-act="appt" data-id="' + late[0].id + '">⚠️<span class="grow">دواکەوتووە: ' + esc(names) +
+      (late.length > 3 ? ' و ' + (late.length - 3) + ' تر' : '') + '</span>›</button>';
+  }
+  if (needBackup() && page !== 'settings') {
+    h += '<div class="banner warn"><span class="grow">💾 ' + (lastBackup ? 'زیاتر لە 7 ڕۆژە باکئەپت نەکردووە' : 'هێشتا باکئەپت نەکردووە') +
+      '</span><button class="btn primary" data-act="exportBackup">ئێستا</button></div>';
+  }
+  $('#top').innerHTML = h;
+  document.documentElement.style.setProperty('--hdr-h', $('#top').offsetHeight + 'px');
+}
+
+function renderToday() {
+  const t = todayKey();
+  const appts = arr('appointments').filter((a) => a.date === day).sort((a, b) => a.start - b.start || a.createdAt - b.createdAt);
+  const active = appts.filter(C.isActive);
+  const nowMin = (Date.now() - C.parseKey(day).getTime()) / 60000;
+  const step = Number(S.slotLen) || 30;
+  const items = appts.map((a) => ({ t: a.start, a }));
+  if (day >= t) {
+    for (const s of C.slotStarts(S)) {
+      if (day === t && s + step <= nowMin) continue;
+      if (active.some((a) => a.start <= s && s < a.start + a.duration)) continue;
+      items.push({ t: s, free: true });
+    }
+  }
+  items.sort((x, y) => x.t - y.t || (x.free ? 1 : -1));
+  const sales = arr('sales').filter((s) => s.date === day).sort((a, b) => b.ts - a.ts);
+  const sum = C.summarize(day, day, memData());
+  const now = Date.now();
+  let h = '<div class="stats">' +
+    '<div class="stat"><i class="si g">' + svg('cash') + '</i><b class="green num' + (C.fmt(sum.cashIncome).length > 7 ? ' long' : '') + '">' + C.fmt(sum.cashIncome) + '</b><span>داهاتی کاش · د.ع</span></div>' +
+    '<div class="stat"><i class="si y">' + svg('users') + '</i><b class="num">' + sum.count + '</b><span>مشتەری</span></div>' +
+    '<div class="stat"><i class="si r">' + svg('receipt') + '</i><b class="red num' + (C.fmt(sum.newDebt).length > 7 ? ' long' : '') + '">' + C.fmt(sum.newDebt) + '</b><span>قەرزی نوێ · د.ع</span></div></div>';
+  h += '<div class="legend">' + [['green', 'free'], ['blue', 'booked'], ['gold', 'done'], ['amber', 'late'], ['red', 'noshow']]
+    .map(([c, k]) => '<span><i style="background:var(--' + c + ')"></i>' + STATUS_TXT[k] + '</span>').join('') + '</div>';
+  if (!items.length) h += estate('clock', day < t ? 'هیچ نۆرەیەک نەبوو' : 'کاتی کارکردن تەواو بووە', day < t ? '' : 'دەتوانیت هێشتا کاری بێ نۆرە تۆمار بکەیت.', '', '', true);
+  for (const it of items) {
+    if (it.free) {
+      h += '<button class="slot free" data-act="book" data-t="' + it.t + '"><div class="s-time num">' + fmtTime(it.t) + '</div>' +
+        '<div class="s-body">نۆرە بگرە</div><span class="pill">بەتاڵ ＋</span></button>';
+    } else {
+      const a = it.a, st = C.displayStatus(a, now, S.lateMinutes), sale = a.saleId ? M.sales.get(a.saleId) : null;
+      const calable = a.status === 'booked';
+      h += (calable ? '<div class="slot has-cal st-' + st + '"><button class="slot-main" data-act="appt" data-id="' + a.id + '">'
+        : '<button class="slot st-' + st + '" data-act="appt" data-id="' + a.id + '">') + '<div class="s-time num">' + fmtTime(a.start) + '</div>' +
+        '<div class="s-body"><div class="s-name">' + esc(a.name) + '</div>' +
+        '<div class="s-sub">' + esc(a.serviceName) + ' · ' + a.duration + ' خولەک · تا ' + fmtTime(a.start + a.duration) +
+        (sale ? ' · ' + money(sale.price) + (sale.debt ? ' (قەرز ' + money(sale.debt) + ')' : '') : '') + '</div>' +
+        (a.note ? '<div class="s-note">📝 ' + esc(a.note) + '</div>' : '') + '</div><span class="pill">' + STATUS_TXT[st] + '</span></button>' +
+        (calable ? '<button class="icon-btn cal' + (a.calAdded ? ' added' : '') + '" data-act="apCal" data-id="' + a.id + '" aria-label="' +
+          (a.calAdded ? 'لە ڕۆژژمێرە' : 'زیادکردن بۆ ڕۆژژمێر') + '">' + svg(a.calAdded ? 'calOk' : 'calAdd') + '</button></div>' : '');
+    }
+  }
+  if (sales.length) {
+    h += '<div class="sec-title">کارە تەواوبووەکان (' + sales.length + ')</div>';
+    for (const s of sales) {
+      h += '<button class="li" data-act="sale" data-id="' + s.id + '"><div class="grow"><div class="t">' + esc(s.name || 'مشتەری') + ' · ' + esc(s.serviceName) + '</div>' +
+        '<div class="s">' + fmtTs(s.ts) + (s.apptId ? ' · نۆرە' : ' · بێ نۆرە') + '</div></div><div class="center"><div class="amt">' + money(s.price) + '</div>' +
+        '<div class="s">' + (s.debt === 0 ? 'کاش' : s.cash === 0 ? '<span class="red">قەرز</span>' : '<span class="red">قەرز ' + money(s.debt) + '</span>') + '</div></div></button>';
+    }
+  }
+  $('#main').innerHTML = h;
+}
+
+function renderCustomers() {
+  $('#main').innerHTML = '<div class="search"><div class="row"><input id="custSearch" class="grow" type="search" placeholder="🔍 گەڕان بە ناو یان ژمارە" value="' + esc(custQuery) + '" autocomplete="off">' +
+    '<button class="btn primary" data-act="custNew" aria-label="مشتەری نوێ">＋</button></div></div><div id="custList"></div>';
+  renderCustList();
+}
+function renderCustList() {
+  const q = C.latinDigits(custQuery).trim().toLowerCase();
+  const qd = q.replace(/\D/g, '');
+  const agg = custAgg();
+  let list = arr('customers').filter((c) => {
+    if (!q) return true;
+    if (c.name.toLowerCase().includes(q)) return true;
+    if (qd.length >= 3) { const p = C.latinDigits(c.phone || '').replace(/\D/g, ''); return p.includes(qd) || C.normPhone(c.phone).includes(C.normPhone(qd).replace(/^964/, '')); }
+    return false;
+  });
+  list.sort((a, b) => (agg.get(b.id).last || b.createdAt) - (agg.get(a.id).last || a.createdAt));
+  let h = list.length ? '<div class="muted small" style="margin:0 4px 8px">' + list.length + ' مشتەری</div>' : '';
+  if (!M.customers.size) h += estate('users', 'هێشتا مشتەریت نییە', 'کاتێک نۆرە دەگریت یان کارێک تۆمار دەکەیت، مشتەرییەکە خۆکار لێرە زیاد دەبێت.',
+    '<button class="btn primary big" data-act="custNew">＋ زیادکردنی مشتەری</button>');
+  else if (!list.length) h += estate('search', 'هیچ ئەنجامێک نییە', 'ناو یان ژمارەیەکی تر تاقی بکەرەوە.', '', '', true);
+  for (const c of list.slice(0, 300)) {
+    const st = agg.get(c.id);
+    h += '<div class="li has-del"><button class="li-main" data-act="profile" data-id="' + c.id + '">' + avatar(c.name) + '<div class="grow"><div class="t">' + esc(c.name) + (isVip(st) ? '<span class="vip">VIP ⭐</span>' : '') + '</div>' +
+      '<div class="s"><span class="num">' + esc(c.phone || '—') + '</span> · ' + st.visits + ' سەردان' + (st.noShows ? ' · <span class="red">' + st.noShows + ' نەهاتن</span>' : '') + '</div></div>' +
+      (st.debt > 0 ? '<div class="amt red">' + money(st.debt) + '</div>' : '') + '</button>' +
+      '<button class="icon-btn" data-act="custDel" data-id="' + c.id + '" aria-label="سڕینەوەی ' + esc(c.name) + '">' + svg('trash') + '</button></div>';
+  }
+  $('#custList').innerHTML = h;
+}
+
+function renderDebts() {
+  const agg = custAgg();
+  const list = arr('customers').filter((c) => agg.get(c.id).debt > 0).sort((a, b) => agg.get(b.id).debt - agg.get(a.id).debt);
+  const total = list.reduce((s, c) => s + agg.get(c.id).debt, 0);
+  let h = '';
+  if (!list.length) h += estate('check', 'هیچ قەرزێک نییە', 'هەموو حیسابەکان پاکن. کاتێک کارێک بە قەرز تۆمار دەکەیت، لێرە دەردەکەوێت.',
+    '<button class="btn primary big" data-act="walkin">✂️ تۆمارکردنی کار</button>', 'g');
+  else h += '<div class="card hero neg"><div class="lbl red">کۆی قەرزی ماوە لای خەڵک</div><div class="big-num red">' + money(total) + '</div>' +
+    '<div class="muted small">' + list.length + ' کەس</div></div>';
+  for (const c of list) {
+    const st = agg.get(c.id);
+    h += '<div class="li">' + avatar(c.name) + '<button class="grow" style="text-align:right" data-act="profile" data-id="' + c.id + '"><div class="t">' + esc(c.name) + '</div>' +
+      '<div class="s num">' + esc(c.phone || '') + '</div><div class="amt red">' + money(st.debt) + '</div></button>' +
+      '<button class="btn green" data-act="repay" data-id="' + c.id + '">دانەوە</button></div>';
+  }
+  $('#main').innerHTML = h;
+}
+
+function rangeFor(r) {
+  const t = todayKey();
+  if (r === 'week') { const s = C.weekStartKey(t); return [s, C.addDays(s, 6), 'ئەم هەفتەیە (لە شەممەوە)']; }
+  if (r === 'month') return [C.monthStartKey(t), C.monthEndKey(t), MONTHS[C.parseKey(t).getMonth()]];
+  return [t, t, 'ئەمڕۆ'];
+}
+function renderAccounts() {
+  const [from, to, label] = rangeFor(accRange);
+  const d = memData(), r = C.summarize(from, to, d);
+  let outstanding = 0; for (const v of C.allDebts(d.sales, d.payments).values()) outstanding += v;
+  let h = '<div class="seg" style="margin-bottom:12px">' +
+    ['today', 'week', 'month'].map((k) => '<button class="' + (accRange === k ? 'on' : '') + '" data-act="accRange" data-r="' + k + '">' + { today: 'ئەمڕۆ', week: 'ئەم هەفتەیە', month: 'ئەم مانگە' }[k] + '</button>').join('') + '</div>';
+  h += '<div class="muted small center" style="margin-bottom:8px">' + esc(label) + ' · <span class="num">' + fmtDateShort(from) + (from !== to ? ' — ' + fmtDateShort(to) : '') + '</span></div>';
+  h += '<div class="card hero' + (r.net < 0 ? ' neg' : '') + '"><div class="lbl' + (r.net < 0 ? ' red' : '') + '">قازانجی پوخت</div><div class="big-num ' + (r.net >= 0 ? 'gold' : 'red') + '">' + money(r.net) + '</div>' +
+    '<div class="muted small">داهاتی کاش − خەرجی</div></div>';
+  h += '<div class="card">' + chead('up', 'داهات', 'تەنها پارەی کاش کە وەرگیراوە', 'g') +
+    '<div class="kv"><span>کاشی خزمەتگوزاری</span><b>' + money(r.servicesCash) + '</b></div>' +
+    '<div class="kv"><span>قەرزی دراوەتەوە</span><b>' + money(r.repaid) + '</b></div>' +
+    '<div class="kv total"><span>کۆی داهاتی کاش</span><b class="green">' + money(r.cashIncome) + '</b></div></div>';
+  h += '<div class="card">' + chead('down', 'خەرجی و قەرز', 'قەرز ناژمێردرێت تا نەدرێتەوە', 'r') +
+    '<div class="kv"><span>خەرجی</span><b class="red">' + money(r.expenses) + '</b></div>' +
+    '<div class="kv"><span>قەرزی نوێ</span><b class="red">' + money(r.newDebt) + '</b></div>' +
+    '<div class="kv"><span>کۆی قەرزی ماوە (هەمووی)</span><b class="red">' + money(outstanding) + '</b></div></div>';
+  h += '<div class="card">' + chead('scissors', 'کارەکان', 'کۆی نرخ: ' + money(r.gross)) +
+    '<div class="stats mini" style="margin:0"><div class="stat"><b class="num">' + r.hair + '</b><span>قژ</span></div><div class="stat"><b class="num">' + r.beard + '</b><span>ڕیش</span></div>' +
+    '<div class="stat"><b class="num">' + r.count + '</b><span>کۆی کار</span></div></div></div>';
+  h += '<button class="btn block big primary" data-act="expNew">＋ خەرجی نوێ</button>';
+  const exps = d.expenses.filter((e) => e.date >= from && e.date <= to).sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts);
+  h += '<div class="sec-title">خەرجییەکان (' + exps.length + ')</div>';
+  if (!exps.length) h += estate('wallet', 'هیچ خەرجییەک نییە', 'کرێ، کارەبا، کەرەستە… لێرە تۆمار بکە بۆ زانینی قازانجی ڕاستەقینە.', '', '', true);
+  for (const e of exps) {
+    h += '<button class="li" data-act="exp" data-id="' + e.id + '"><div class="grow"><div class="t">' + esc(e.category) + '</div>' +
+      '<div class="s"><span class="num">' + fmtDateShort(e.date) + '</span>' + (e.note ? ' · ' + esc(e.note) : '') + '</div></div><div class="amt red">' + money(e.amount) + '</div></button>';
+  }
+  $('#main').innerHTML = h;
+}
+
+function renderSettings() {
+  const opt = (vals, cur, lab) => vals.map((v) => '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + (lab ? lab(v) : v) + '</option>').join('');
+  let h = '';
+  const bBadge = !lastBackup ? '<span class="badge2 amber">هێشتا باکئەپ نەکراوە</span>'
+    : needBackup() ? '<span class="badge2 amber">زیاتر لە 7 ڕۆژ</span>' : '<span class="badge2 ok">✓ نوێیە</span>';
+  h += '<div class="card">' + chead('shield', 'باکئەپ (پاراستنی داتاکان)', 'فایلی <bdi>.json</bdi> — بۆ پاراستن و گواستنەوەی داتا، نەک ئاگادارکردنەوە', '', bBadge) +
+    (lastBackup ? '<div class="kv"><span>دوایین باکئەپ</span><b class="num">' + fmtTs(new Date(lastBackup).getTime()) + '</b></div>' : '') +
+    '<div class="stack" style="margin-top:8px"><button class="btn block big primary" data-act="exportBackup" style="flex-direction:column;gap:0">📤 ناردنی باکئەپ<small style="font-weight:400" >فایلەکان · واتسئاپ · تێلیگرام</small></button>' +
+    '<button class="btn block big" data-act="importBackup">📥 هێنانەوەی باکئەپ لە فایل</button></div>' +
+    '<div class="hint warn-hint">⚠️ داتا تەنها لەسەر ئەم مۆبایلەیە — <b>سڕینەوەی ئەپەکە هەموو داتاکان دەسڕێتەوە</b>. هەفتانە باکئەپ بنێرە.</div>' +
+    '<div class="hint" id="persistInfo"></div></div>';
+
+  const pinOn = hasPin();
+  h += '<div class="card">' + chead('lock', 'قوفڵی ئەپ (PIN)', 'کۆدی 4 ژمارەیی بۆ کردنەوەی ئەپەکە', '', pinOn ? '<span class="badge2 ok">چالاکە</span>' : '') +
+    '<div class="switch-row"><span>' + (pinOn ? 'قوفڵی PIN چالاکە' : 'قوفڵی PIN ناچالاکە') + '</span>' +
+    '<button class="switch" role="switch" aria-checked="' + pinOn + '" aria-label="قوفڵی PIN" data-act="pinToggle"></button></div>' +
+    (pinOn ? '<label class="f">قوفڵی خۆکار، کاتێک دەگەڕێیتەوە ناو ئەپەکە</label><select data-set="autoLock">' +
+      opt([0, 1, 5, 15, -1], S.autoLock, (v) => ({ 0: 'دەستبەجێ', 1: 'دوای 1 خولەک لە دەرەوە', 5: 'دوای 5 خولەک لە دەرەوە', 15: 'دوای 15 خولەک لە دەرەوە', '-1': 'هەرگیز (تەنها کاتی کردنەوە)' })[v]) + '</select>' : '') +
+    (pinOn ? '<div class="stack" style="margin-top:10px"><button class="btn block big primary" data-act="pinLockNow">🔒 قوفڵکردنی ئێستا</button>' +
+      '<button class="btn block big" data-act="pinChange">گۆڕینی کۆدی PIN</button></div>' : '') +
+    '<div class="hint">' + (pinOn ? 'کاتی کردنەوەی ئەپەکە و کاتی گەڕانەوە بۆ ناوی، کۆدەکە دەپرسێت.' : 'کە چالاکی بکەیت، کۆدێکی 4 ژمارەیی دادەنێیت.') +
+    ' کۆدەکە خۆی پاشەکەوت ناکرێت، تەنها هاشەکەی (SHA-256). ئەگەر بیرت چوو، تەنها بە هێنانەوەی باکئەپ دەکرێتەوە.</div></div>';
+
+  h += '<div class="card">' + chead('clock', 'کاتی کارکردن', 'کاتژمێر و ماوەی نۆرە') + '<div class="grid2"><div><label class="f">کردنەوە</label>' + timeField('openTime', S.openTime) + '</div>' +
+    '<div><label class="f">داخستن</label>' + timeField('closeTime', S.closeTime) + '</div></div>' +
+    '<div class="hint">12:00 پ.ن = نیوەشەو.</div>' +
+    '<div class="grid2"><div><label class="f">ماوەی هەر خانەیەک</label><select data-set="slotLen">' + opt([15, 20, 30, 45, 60], S.slotLen, (v) => v + ' خولەک') + '</select></div>' +
+    '<div><label class="f">ئاگاداری دواکەوتن دوای</label><select data-set="lateMinutes">' + opt([5, 10, 15, 20, 30], S.lateMinutes, (v) => v + ' خولەک') + '</select></div></div></div>';
+
+  h += '<div class="card">' + chead('calAdd', 'ئاگادارکردنەوەی ڕۆژژمێر (<bdi>.ics</bdi>)', 'بنەڕەت بۆ نۆرەی نوێ — لە فۆڕمی نۆرەدا دەگۆڕدرێت') + alarmChips(S.calAlarm, 'calAlarmSet') +
+    '<div class="hint">دوگمەی «ئاگادارکردنەوە لە ڕۆژژمێری مۆبایل» فایلێکی <bdi>.ics</bdi> دروست دەکات و نۆرەکە دەخاتە ڕۆژژمێری مۆبایلەکەت (Calendar). ئاگادارکردنەوەکە مۆبایلەکە خۆی دەینێرێت، تەنانەت ئەگەر ئەپەکە داخرابێت و ئینتەرنێتیش نەبێت.</div></div>';
+
+  h += '<div class="card">' + chead('scissors', 'خزمەتگوزارییەکان', 'ناو، ماوە و نرخی بنەڕەت');
+  S.services.forEach((s, i) => {
+    h += '<div class="svcrow"><div class="row"><input class="grow" data-svc="' + i + '" data-f="name" value="' + esc(s.name) + '" aria-label="ناو">' +
+      '<button class="btn danger" data-act="svcDel" data-i="' + i + '" aria-label="سڕینەوە">🗑</button></div>' +
+      '<div class="grid3" style="margin-top:8px"><div><label class="f">ماوە (خولەک)</label><input inputmode="numeric" class="ltr" data-svc="' + i + '" data-f="duration" value="' + s.duration + '"></div>' +
+      '<div><label class="f">نرخی بنەڕەت</label><input inputmode="numeric" class="ltr" data-svc="' + i + '" data-f="price" value="' + C.fmt(s.price) + '"></div>' +
+      '<div><label class="f">جۆر</label><select data-svc="' + i + '" data-f="kind">' + opt(Object.keys(KIND_TXT), s.kind, (k) => KIND_TXT[k]) + '</select></div></div></div>';
+  });
+  h += '<button class="btn block" data-act="svcAdd">＋ زیادکردنی خزمەتگوزاری</button>' +
+    '<div class="hint">«جۆر» بۆ ژماردنی قژ و ڕیش.</div></div>';
+
+  h += '<div class="card">' + chead('tag', 'دوگمەکانی نرخ', 'بۆ پارەدانی خێرا') + '<div class="chips">' +
+    S.prices.slice().sort((a, b) => a - b).map((p) => '<button class="chip" data-act="priceDel" data-v="' + p + '"><span class="num">' + C.fmt(p) + '</span><span class="x">✕</span></button>').join('') +
+    '</div><div class="row" style="margin-top:10px"><input id="newPrice" class="grow ltr" inputmode="numeric" placeholder="نرخی نوێ: 12000"><button class="btn primary" data-act="priceAdd">زیادکردن</button></div></div>';
+
+  h += '<div class="card">' + chead('wallet', 'جۆرەکانی خەرجی') + '<div class="chips">' +
+    S.expenseCats.map((c, i) => '<button class="chip" data-act="catDel" data-i="' + i + '">' + esc(c) + '<span class="x">✕</span></button>').join('') +
+    '</div><div class="row" style="margin-top:10px"><input id="newCat" class="grow" placeholder="جۆری نوێ"><button class="btn primary" data-act="catAdd">زیادکردن</button></div></div>';
+
+  h += '<div class="card">' + chead('chat', 'نامەی واتسئاپ', 'دەتوانیت پێش ناردن دەستکاری بکەیت') + '<textarea data-set="waTemplate" rows="6">' + esc(S.waTemplate) + '</textarea>' +
+    '<div class="hint">خۆکار: {ناو} {کات} {ڕێکەوت} {خزمەت} {دووکان}</div>' +
+    '<button class="btn block" style="margin-top:8px" data-act="waReset">گەڕاندنەوەی نامەی بنەڕەت</button></div>';
+
+  h += '<div class="card">' + chead('gear', 'گشتی') + '<label class="f">ناوی دووکان</label><input data-set="shopName" value="' + esc(S.shopName) + '">' +
+    '<label class="f">VIP دوای چەند سەردان</label><select data-set="vipVisits">' + opt([3, 5, 8, 10, 15, 20], S.vipVisits) + '</select></div>';
+
+  h += '<div class="small center" style="margin:20px 0;color:var(--faint)">Rawa Fades · وەشان ' + APP_VERSION + ' · بێ ئینتەرنێت کار دەکات</div>';
+  h += '<div class="credit">Created by <b>Orange Tech</b></div>';
+  $('#main').innerHTML = h;
+  if (navigator.storage && navigator.storage.persisted) {
+    navigator.storage.persisted().then((p) => { const el = $('#persistInfo'); if (el) el.textContent = p ? '✓ داتا پارێزراوە' : 'لە ئایکۆنی شاشەوە بیکەرەوە بۆ پاراستنی داتا.'; });
+  }
+}
+
+/* ================= booking ================= */
+let B = null;
+function openBooking(o) {
+  o = o || {};
+  const old = o.apptId ? M.appointments.get(o.apptId) : null;
+  const cust = o.customerId ? M.customers.get(o.customerId) : null;
+  const t = todayKey();
+  let date = old ? old.date : day; if (date < t && !old) date = t;
+  B = {
+    mode: o.mode || 'new', oldId: old ? old.id : null,
+    name: old ? old.name : cust ? cust.name : '', phone: old ? old.phone : cust ? cust.phone || '' : '',
+    customerId: old ? old.customerId : cust ? cust.id : null,
+    serviceId: old && svcById(old.serviceId) ? old.serviceId : S.services[0].id,
+    date, start: o.mode === 'edit' ? old.start : (o.t != null ? Number(o.t) : null), note: old ? old.note || '' : '',
+    alarm: old && old.alarm != null ? Number(old.alarm) : Number(S.calAlarm)
+  };
+  showSheet(bookingHTML);
+}
+function bookingTimes() {
+  const svc = svcById(B.serviceId); if (!svc) return [];
+  let list = C.freeStarts(arr('appointments'), S, B.date, svc.duration, B.oldId);
+  if (B.date === todayKey()) { const nowMin = (Date.now() - C.parseKey(B.date).getTime()) / 60000; list = list.filter((x) => x >= nowMin - 5); }
+  return list;
+}
+function bookingHTML() {
+  const titles = { new: '📅 نۆرەی نوێ', edit: '✏️ دەستکاری نۆرە', postpone: '⏰ دواخستنی نۆرە' };
+  const svc = svcById(B.serviceId);
+  const times = bookingTimes();
+  let h = '<h2>' + titles[B.mode] + '</h2>';
+  if (B.mode === 'postpone') { const old = M.appointments.get(B.oldId); if (old) h += '<div class="hint">کاتی پێشوو: ' + esc(fmtDate(old.date)) + ' · ' + fmtTime(old.start) + ' — نۆرەی کۆن ئازاد دەبێت.</div>'; }
+  h += '<label class="f">ناو *</label><input data-bind="bName" value="' + esc(B.name) + '" autocomplete="off" placeholder="ناوی مشتەری"><div class="sugg" id="sugg"></div>' +
+    '<label class="f">ژمارەی مۆبایل</label><input type="tel" inputmode="tel" data-bind="bPhone" value="' + esc(B.phone) + '" placeholder="0750 000 0000">' +
+    '<label class="f">جۆری خزمەتگوزاری</label><div class="chips">' +
+    S.services.map((s) => '<button class="chip svc ' + (s.id === B.serviceId ? 'on' : '') + '" data-act="bSvc" data-id="' + s.id + '">' + esc(s.name) + '<small>' + s.duration + ' خولەک</small></button>').join('') + '</div>' +
+    '<label class="f">ڕۆژ</label>' + dateField('bDate', B.date) +
+    '<label class="f">کات (' + (svc ? svc.duration : 0) + ' خولەک) — تەنها کاتە بەتاڵەکان</label>';
+  if (!times.length) h += '<div class="warnbox">هیچ کاتێکی بەتاڵ نییە بۆ ئەم خزمەتگوزارییە لەم ڕۆژەدا.</div>';
+  h += '<div class="chips">' + times.map((x) => '<button class="chip time num ' + (x === B.start ? 'on' : '') + '" data-act="bTime" data-t="' + x + '">' + fmtTime(x) + '</button>').join('') + '</div>' +
+    '<label class="f">یان کاتێکی تر</label>' + timeField('bTime', B.start != null ? C.hhmm(B.start) : '');
+  if (B.start != null && svc) {
+    const chk = C.checkBooking(arr('appointments'), S, { date: B.date, start: B.start, duration: svc.duration, ignoreId: B.oldId });
+    h += chk.ok ? '<div class="hint green">✓ ' + fmtTime(B.start) + ' تا ' + fmtTime(B.start + svc.duration) + ' بەتاڵە</div>' : '<div class="err">' + esc(bookingErr(chk)) + '</div>';
+  }
+  h += '<label class="f">تێبینی</label><textarea data-bind="bNote" rows="2" placeholder="ئیختیاری">' + esc(B.note) + '</textarea>' +
+    '<label class="f">ئاگادارکردنەوە پێش نۆرە</label>' + alarmChips(B.alarm, 'bAlarm') +
+    '<div class="hint">' + (B.alarm >= 0 ? '📅 دوای پاشەکەوت، ڕاستەوخۆ دەچێتە ڕۆژژمێری مۆبایل (<bdi>.ics</bdi>) — ' + alarmTxt(B.alarm) + '.' : 'تەنها پاشەکەوت دەکرێت، بێ ڕۆژژمێر.') + '</div>' +
+    '<div class="err-slot"></div><button class="btn block huge primary" style="margin-top:14px" data-act="bSave">' + (B.alarm >= 0 ? '✓ پاشەکەوت + 📅 ڕۆژژمێر' : '✓ پاشەکەوت') + '</button>';
+  return h;
+}
+function bookingErr(chk) {
+  if (chk.reason === 'hours') return 'ئەم کاتە دەرەوەی کاتی کارکردنە (' + fmtTime(C.workRange(S)[0]) + ' – ' + fmtTime(C.workRange(S)[1]) + ').';
+  if (chk.reason === 'overlap') { const c = chk.conflict; return 'تێکەڵ دەبێت لەگەڵ نۆرەی «' + c.name + '» (' + fmtTime(c.start) + ' – ' + fmtTime(c.start + c.duration) + ').'; }
+  return 'کات دیاری بکە.';
+}
+function renderSugg(q, target) {
+  const el = $('#sugg'); if (!el) return;
+  q = C.latinDigits(q || '').trim().toLowerCase();
+  if (q.length < 1) { el.innerHTML = ''; return; }
+  const list = arr('customers').filter((c) => c.name.toLowerCase().includes(q) || (q.replace(/\D/g, '').length >= 3 && C.latinDigits(c.phone || '').includes(q.replace(/\D/g, '')))).slice(0, 4);
+  el.innerHTML = list.map((c) => '<button data-act="pickCust" data-target="' + target + '" data-id="' + c.id + '"><span>' + esc(c.name) + '</span><span class="muted num">' + esc(c.phone || '') + '</span></button>').join('');
+}
+async function saveBooking() {
+  const name = B.name.trim(), svc = svcById(B.serviceId);
+  if (!name) return setErr('ناوی مشتەری بنووسە.');
+  if (!svc) return setErr('جۆری خزمەتگوزاری هەڵبژێرە.');
+  if (B.start == null) return setErr('کاتێک هەڵبژێرە.');
+  const chk = C.checkBooking(arr('appointments'), S, { date: B.date, start: B.start, duration: svc.duration, ignoreId: B.oldId });
+  if (!chk.ok) return setErr(bookingErr(chk));
+  const changes = [];
+  let cid = B.customerId && M.customers.get(B.customerId) ? B.customerId : null;
+  if (!cid) { const r = findOrCreateCustomer(name, B.phone); if (r.change) changes.push(r.change); cid = r.c ? r.c.id : null; }
+  const old = B.oldId ? M.appointments.get(B.oldId) : null;
+  const fields = { date: B.date, start: B.start, duration: svc.duration, serviceId: svc.id, serviceName: svc.name, kind: svc.kind, customerId: cid, name, phone: B.phone.trim(), note: B.note.trim(), alarm: B.alarm };
+  let remind = false, label;
+  if (B.mode === 'edit' && old) {
+    const moved = old.date !== fields.date || old.start !== fields.start || old.duration !== fields.duration;
+    remind = old.calAdded && moved;
+    changes.push({ store: 'appointments', put: Object.assign(clone(old), fields, remind ? { calAdded: false } : {}) });
+    label = 'نۆرە نوێکرایەوە';
+  } else if (B.mode === 'postpone' && old) {
+    remind = !!old.calAdded;
+    changes.push({ store: 'appointments', put: Object.assign({ id: uid(), status: 'booked', calAdded: false, createdAt: Date.now(), saleId: null }, fields) });
+    changes.push({ store: 'appointments', del: old.id });
+    label = 'دواخرا بۆ ' + fmtTime(B.start);
+  } else {
+    changes.push({ store: 'appointments', put: Object.assign({ id: uid(), status: 'booked', calAdded: false, createdAt: Date.now(), saleId: null }, fields) });
+    label = 'نۆرە گیرا: ' + name + ' · ' + fmtTime(B.start);
+  }
+  day = B.date;
+  closeSheet();
+  const saved = changes.filter((c) => c.store === 'appointments' && c.put).pop().put;
+  let share = null;
+  const unchanged = B.mode === 'edit' && old && old.calAdded && !remind && Number(old.alarm) === B.alarm;
+  if (B.alarm >= 0 && !unchanged) share = shareOrDownload(icsFile(saved, B.alarm), 'نۆرە'); // no await before this line
+  await commit(changes, label);
+  if (share && (await share)) { const cur = M.appointments.get(saved.id); if (cur) await commit([{ store: 'appointments', put: Object.assign(clone(cur), { calAdded: true }) }]); }
+  if (remind) calRemind();
+}
+const calRemind = () => alertBox('ئەم نۆرەیە پێشتر خراوەتە ناو ڕۆژژمێری مۆبایل (Calendar).\nتکایە ڕۆژژمێرەکە بکەرەوە و ڕووداوە کۆنەکە بە دەست بسڕەوە، ئەگینا ئاگادارکردنەوەی هەڵە دێت.', '📅 بیرت نەچێت');
+
+/* ================= appointment actions ================= */
+function openAppt(id) {
+  const a = M.appointments.get(id); if (!a) return;
+  if (a.date !== day && page === 'today') { day = a.date; render(); }
+  showSheet(() => {
+    const x = M.appointments.get(id); if (!x) return '<div class="empty">سڕاوەتەوە</div>';
+    const st = C.displayStatus(x, Date.now(), S.lateMinutes), sale = x.saleId ? M.sales.get(x.saleId) : null;
+    let h = '<div class="row"><h2 class="grow">' + esc(x.name) + '</h2><span class="pill p-' + st + '">' + STATUS_TXT[st] + '</span></div>' +
+      '<div class="card"><div class="kv"><span>کات</span><b>' + esc(fmtDate(x.date)) + ' · ' + fmtTime(x.start) + ' – ' + fmtTime(x.start + x.duration) + '</b></div>' +
+      '<div class="kv"><span>خزمەتگوزاری</span><b>' + esc(x.serviceName) + ' (' + x.duration + ' خولەک)</b></div>' +
+      (x.phone ? '<div class="kv"><span>مۆبایل</span><b class="num">' + esc(x.phone) + '</b></div>' : '') +
+      (x.note ? '<div class="kv"><span>تێبینی</span><b>' + esc(x.note) + '</b></div>' : '') +
+      (sale ? '<div class="kv"><span>پارە</span><b>' + money(sale.price) + ' · ' + (sale.debt ? 'قەرز ' + money(sale.debt) : 'کاش') + '</b></div>' : '') +
+      '</div>';
+    if (x.status === 'booked') {
+      h += '<button class="btn block huge blue" data-act="apDone" data-id="' + id + '">✓ هات — تەواو بوو</button>' + calButton(x) +
+        '<div class="grid2" style="margin-top:8px"><button class="btn big" data-act="apPost" data-id="' + id + '">⏰ دواخستن</button>' +
+        '<button class="btn big" data-act="apNoShow" data-id="' + id + '">🚫 نەهات</button>' +
+        '<button class="btn big green" data-act="apWa" data-id="' + id + '">💬 واتسئاپ</button>' +
+        '<button class="btn big" data-act="apEdit" data-id="' + id + '">✏️ دەستکاری</button></div>' +
+        '<button class="btn block big danger" style="margin-top:8px" data-act="apDel" data-id="' + id + '">🗑 سڕینەوەی نۆرە</button>';
+    } else if (x.status === 'done') {
+      h += '<div class="grid2"><button class="btn big green" data-act="apWa" data-id="' + id + '">💬 واتسئاپ</button>' +
+        '<button class="btn big" data-act="apUndone" data-id="' + id + '">↩︎ تەواونەبووە</button></div>';
+    } else if (x.status === 'noshow') {
+      h += '<div class="grid2"><button class="btn big" data-act="apRebook" data-id="' + id + '">↩︎ گەڕاندنەوە بۆ گیراو</button>' +
+        '<button class="btn big danger" data-act="apDel" data-id="' + id + '">🗑 سڕینەوە</button></div>';
+    }
+    if (x.customerId && M.customers.get(x.customerId)) h += '<button class="btn block" style="margin-top:8px" data-act="profile" data-id="' + x.customerId + '">👤 پرۆفایلی مشتەری</button>';
+    return h;
+  });
+}
+/* Reminder minutes: 15 / 30 / 60, -1 = no reminder (no .ics on save). Old values (10, 20, 0 …) still work. */
+const ALARMS = [15, 30, 60, -1];
+const alarmLabel = (m) => (m < 0 ? 'بێ ئاگادارکردنەوە' : m === 0 ? 'لە کاتی خۆی' : m % 60 === 0 ? (m / 60) + ' کاتژمێر' : m + ' خولەک');
+const alarmTxt = (m) => { m = Number(m); return m < 0 ? 'بێ ئاگادارکردنەوە' : m === 0 ? 'لە کاتی نۆرە' : alarmLabel(m) + ' پێشتر'; };
+const apptAlarm = (a) => (a && a.alarm != null ? Number(a.alarm) : Number(S.calAlarm));
+/* the alarm used when the calendar is tapped by hand: the booking's own, else the default, else 30 */
+const tapAlarm = (a) => { const m = apptAlarm(a); return m >= 0 ? m : Number(S.calAlarm) >= 0 ? Number(S.calAlarm) : 30; };
+const calButton = (x) => '<button class="btn block big calbtn' + (x.calAdded ? ' added' : '') + '" style="margin-top:8px" data-act="apCal" data-id="' + x.id + '">' +
+  (x.calAdded ? '✓ لە ڕۆژژمێری مۆبایلە — دووبارە زیادکردن' : '📅 ئاگادارکردنەوە لە ڕۆژژمێری مۆبایل (<bdi>.ics</bdi>)') +
+  '<small>ئاگادارت دەکاتەوە ' + alarmTxt(tapAlarm(x)) + ' · بێ ئینتەرنێتیش</small></button>';
+const alarmChips = (cur, act) => {
+  cur = Number(cur);
+  const vals = ALARMS.indexOf(cur) < 0 ? [cur].concat(ALARMS) : ALARMS;
+  return '<div class="alarm-chips' + (vals.length > 4 ? ' x5' : '') + '">' + vals.map((v) => '<button class="chip' + (v < 0 ? ' none' : '') + (cur === v ? ' on' : '') +
+    '" data-act="' + act + '" data-v="' + v + '">' + alarmLabel(v) + '</button>').join('') + '</div>';
+};
+function icsFile(a, alarmMin) {
+  const start = C.apptDate(a), end = new Date(start.getTime() + a.duration * 60000);
+  const ics = C.buildICS({ uid: a.id + '@dalak', start, end, stamp: new Date(), alarmMin: alarmMin != null ? alarmMin : tapAlarm(a),
+    title: '✂️ ' + a.name + ' — ' + a.serviceName + (a.phone ? ' · ' + a.phone : ''),
+    desc: ['مشتەری: ' + a.name, 'خزمەتگوزاری: ' + a.serviceName + ' (' + a.duration + ' خولەک)', a.phone ? 'مۆبایل: ' + a.phone : '',
+      a.note ? 'تێبینی: ' + a.note : '', S.shopName].filter(Boolean).join('\n') });
+  return new File([ics], 'nora-' + a.date + '-' + C.hhmm(a.start).replace(':', '') + '.ics', { type: 'text/calendar' });
+}
+async function calExport(id, share) {
+  const a = M.appointments.get(id); if (!a) return;
+  const f = icsFile(a), m = tapAlarm(a);
+  let ok = true;
+  if (share) ok = await shareOrDownload(f, 'نۆرە');
+  else downloadFile(f);
+  if (ok) { await commit([{ store: 'appointments', put: Object.assign(clone(a), { calAdded: true }) }]); rerenderSheet(); toast('📅 ' + alarmTxt(m) + ' ئاگادارت دەکاتەوە'); }
+}
+
+/* ================= payment / walk-in ================= */
+let P = null;
+function openPay(o) {
+  o = o || {};
+  const a = o.apptId ? M.appointments.get(o.apptId) : null;
+  const svc = a ? svcById(a.serviceId) : null;
+  P = { apptId: a ? a.id : null, serviceId: a ? a.serviceId : null, svcName: a ? a.serviceName : '', kind: a ? a.kind : '',
+    price: svc ? svc.price : 0, custom: '', mode: 'cash', cashPart: '', name: a ? a.name : '', phone: a ? a.phone || '' : '',
+    customerId: a ? a.customerId : null, showName: !!a };
+  showSheet(payHTML);
+}
+const payPrice = () => (P.custom ? C.parseAmount(P.custom) : P.price);
+function payHTML() {
+  const a = P.apptId ? M.appointments.get(P.apptId) : null;
+  let h = '<h2>' + (a ? '💰 پارەدان — ' + esc(a.name) : '✂️ مشتەری بێ نۆرە') + '</h2>';
+  h += '<label class="f">1. جۆری خزمەتگوزاری</label><div class="chips">' + S.services.map((s) =>
+    '<button class="chip svc ' + (s.id === P.serviceId ? 'on' : '') + '" data-act="pSvc" data-id="' + s.id + '">' + esc(s.name) + '<small class="num">' + C.fmt(s.price) + '</small></button>').join('') + '</div>';
+  const prices = S.prices.slice(); const svc = svcById(P.serviceId);
+  if (svc && prices.indexOf(svc.price) < 0) prices.push(svc.price);
+  prices.sort((x, y) => x - y);
+  h += '<label class="f">2. نرخ</label><div class="chips">' + prices.map((p) =>
+    '<button class="chip price num ' + (!P.custom && P.price === p ? 'on' : '') + '" data-act="pPrice" data-v="' + p + '">' + C.fmt(p) + '</button>').join('') + '</div>' +
+    '<input style="margin-top:8px" class="ltr" inputmode="numeric" data-bind="pCustom" value="' + esc(P.custom) + '" placeholder="نرخی تر بنووسە">';
+  h += '<label class="f">3. پارەدان</label><div class="seg">' + ['cash', 'debt', 'part'].map((m) =>
+    '<button class="' + (P.mode === m ? 'on' : '') + '" data-act="pMode" data-m="' + m + '">' + { cash: '💵 کاش', debt: '📝 قەرز', part: '½ بەشێک' }[m] + '</button>').join('') + '</div>';
+  if (P.mode === 'part') h += '<label class="f">بڕی کاش کە ئێستا درا</label><input class="ltr" inputmode="numeric" data-bind="pCash" value="' + esc(P.cashPart) + '" placeholder="بۆ نموونە 5000"><div class="hint" id="pRest"></div>';
+  const needName = P.mode !== 'cash';
+  if (P.showName || needName) {
+    h += '<label class="f">ناو ' + (needName ? '* (بۆ قەرز پێویستە)' : '(ئیختیاری)') + '</label><input data-bind="pName" value="' + esc(P.name) + '" autocomplete="off" placeholder="ناوی مشتەری"><div class="sugg" id="sugg"></div>' +
+      '<label class="f">مۆبایل (ئیختیاری)</label><input type="tel" inputmode="tel" data-bind="pPhone" value="' + esc(P.phone) + '" placeholder="0750 000 0000">';
+  } else {
+    h += '<button class="btn block ghost" style="margin-top:8px" data-act="pShowName">＋ ناو / مۆبایل (ئیختیاری)</button>';
+  }
+  h += '<div class="err-slot"></div><button class="btn block huge primary" style="margin-top:14px" data-act="pConfirm" id="pConfirm">' + payLabel() + '</button>';
+  return h;
+}
+function payLabel() {
+  const p = payPrice();
+  if (!P.serviceId) return 'سەرەتا خزمەتگوزاری هەڵبژێرە';
+  if (!p) return 'نرخ هەڵبژێرە';
+  return '✓ تەواو — ' + C.fmt(p) + ' د.ع · ' + { cash: 'کاش', debt: 'قەرز', part: 'بەشێک' }[P.mode];
+}
+function refreshPayBits() {
+  const b = $('#pConfirm'); if (b) b.textContent = payLabel();
+  const r = $('#pRest');
+  if (r) { const c = C.parseAmount(P.cashPart), p = payPrice(); r.textContent = c > 0 && c < p ? 'دەبێتە قەرز: ' + C.fmt(p - c) + ' د.ع' : ''; }
+  document.querySelectorAll('#sheet [data-act="pPrice"]').forEach((el) => el.classList.toggle('on', !P.custom && Number(el.dataset.v) === P.price));
+}
+async function confirmPay() {
+  const svc = svcById(P.serviceId);
+  if (!P.serviceId) return setErr('جۆری خزمەتگوزاری هەڵبژێرە.');
+  const price = payPrice();
+  const sp = C.splitPayment(price, P.mode, C.parseAmount(P.cashPart));
+  if (sp.error === 'price') return setErr('نرخ دیاری بکە.');
+  if (sp.error === 'partial') return setErr('بڕی کاش دەبێت لە سفر زیاتر و لە نرخەکە کەمتر بێت.');
+  const name = (P.name || '').trim(), phone = (P.phone || '').trim();
+  if (sp.debt > 0 && !name) return setErr('بۆ قەرز، ناوی مشتەری پێویستە.');
+  const changes = [];
+  let cid = P.customerId && M.customers.get(P.customerId) ? P.customerId : null;
+  if (!cid && (name || phone)) { const r = findOrCreateCustomer(name, phone); if (r.change) changes.push(r.change); cid = r.c ? r.c.id : null; }
+  const a = P.apptId ? M.appointments.get(P.apptId) : null;
+  const sale = { id: uid(), ts: Date.now(), date: a ? a.date : todayKey(), customerId: cid, name: name || (cid ? M.customers.get(cid) && M.customers.get(cid).name : '') || (changes[0] && changes[0].put.name) || '',
+    serviceId: svc ? svc.id : P.serviceId, serviceName: svc ? svc.name : P.svcName, kind: svc ? svc.kind : P.kind,
+    price, cash: sp.cash, debt: sp.debt, apptId: a ? a.id : null };
+  changes.push({ store: 'sales', put: sale });
+  if (a) changes.push({ store: 'appointments', put: Object.assign(clone(a), { status: 'done', saleId: sale.id, customerId: cid || a.customerId }) });
+  closeSheet();
+  await commit(changes, '✓ ' + moneyTxt(price) + ' · ' + (sp.debt ? (sp.cash ? 'کاش ' + C.fmt(sp.cash) + ' + قەرز ' + C.fmt(sp.debt) : 'قەرز') : 'کاش'));
+}
+
+/* ================= sale details ================= */
+function openSale(id) {
+  showSheet(() => {
+    const s = M.sales.get(id); if (!s) return '<div class="empty">سڕاوەتەوە</div>';
+    return '<h2>🧾 ' + esc(s.name || 'مشتەری') + '</h2><div class="card">' +
+      '<div class="kv"><span>خزمەتگوزاری</span><b>' + esc(s.serviceName) + '</b></div>' +
+      '<div class="kv"><span>نرخ</span><b>' + money(s.price) + '</b></div>' +
+      '<div class="kv"><span>کاش</span><b class="green">' + money(s.cash) + '</b></div>' +
+      '<div class="kv"><span>قەرز</span><b class="red">' + money(s.debt) + '</b></div>' +
+      '<div class="kv"><span>کات</span><b class="num">' + fmtTs(s.ts) + '</b></div></div>' +
+      (s.customerId && M.customers.get(s.customerId) ? '<button class="btn block big" data-act="profile" data-id="' + s.customerId + '">👤 پرۆفایل</button>' : '') +
+      '<button class="btn block big danger" style="margin-top:8px" data-act="saleDel" data-id="' + id + '">🗑 سڕینەوەی ئەم کارە</button>';
+  });
+}
+async function deleteSale(id) {
+  const s = M.sales.get(id); if (!s) return;
+  if (s.debt > 0 && s.customerId) {
+    const after = C.customerDebt(s.customerId, arr('sales').filter((x) => x.id !== id), arr('payments'));
+    if (after < 0) return alertBox('ناتوانرێت بسڕدرێتەوە: مشتەرییەکە بەشێک لەم قەرزەی داوەتەوە. سەرەتا دانەوەکە بسڕەوە.');
+  }
+  if (!(await confirmBox('ئەم کارە (' + moneyTxt(s.price) + ') بسڕدرێتەوە؟', 'سڕینەوە', true))) return;
+  const ch = [{ store: 'sales', del: id }];
+  const a = s.apptId ? M.appointments.get(s.apptId) : null;
+  if (a && a.saleId === id) ch.push({ store: 'appointments', put: Object.assign(clone(a), { status: 'booked', saleId: null }) });
+  closeSheet(); await commit(ch, 'کارەکە سڕایەوە');
+}
+
+/* ================= customers ================= */
+function openProfile(id) {
+  showSheet(() => {
+    const c = M.customers.get(id); if (!c) return '<div class="empty">سڕاوەتەوە</div>';
+    const st = custAgg().get(id);
+    const led = C.ledger(id, arr('sales'), arr('payments'));
+    const visits = arr('sales').filter((s) => s.customerId === id).sort((a, b) => b.ts - a.ts).slice(0, 10);
+    const upcoming = arr('appointments').filter((a) => a.customerId === id && a.status === 'booked' && a.date >= todayKey()).sort((a, b) => C.apptDate(a) - C.apptDate(b));
+    let h = '<div class="row"><h2 class="grow">' + esc(c.name) + (isVip(st) ? ' <span class="vip">VIP ⭐</span>' : '') + '</h2></div>' +
+      (c.phone ? '<div class="muted num" style="margin-top:-6px;margin-bottom:8px">' + esc(c.phone) + '</div>' : '') +
+      '<div class="stats" style="grid-template-columns:repeat(2,1fr)">' +
+      '<div class="stat"><b>' + st.visits + '</b><span>سەردان</span></div>' +
+      '<div class="stat"><b class="num">' + (st.last ? fmtDateShort(C.dateKey(new Date(st.last))) : '—') + '</b><span>دوایین سەردان</span></div>' +
+      '<div class="stat"><b class="' + (st.noShows ? 'red' : '') + '">' + st.noShows + '</b><span>جار نەهاتووە</span></div>' +
+      '<div class="stat"><b class="' + (st.debt > 0 ? 'red' : 'green') + '">' + money(st.debt) + '</b><span>کۆی قەرز</span></div></div>';
+    h += '<div class="grid2"><button class="btn big primary" data-act="custBook" data-id="' + id + '">📅 نۆرە بگرە</button>' +
+      '<button class="btn big green" data-act="custWa" data-id="' + id + '">💬 واتسئاپ</button>' +
+      (st.debt > 0 ? '<button class="btn big blue" data-act="repay" data-id="' + id + '">💵 دانەوەی قەرز</button>' : '') +
+      '<button class="btn big" data-act="custEdit" data-id="' + id + '">✏️ دەستکاری</button></div>';
+    if (upcoming.length) {
+      h += '<div class="sec-title">نۆرەکانی داهاتوو</div>' + upcoming.map((a) => '<button class="li" data-act="appt" data-id="' + a.id + '"><div class="grow"><div class="t wrap">' + esc(fmtDate(a.date)) + ' · ' + fmtTime(a.start) + '</div><div class="s">' + esc(a.serviceName) + '</div></div></button>').join('');
+    }
+    h += '<div class="sec-title">📒 دەفتەری قەرز</div>';
+    if (!led.length) h += '<div class="empty">هیچ قەرزێکی نەبووە</div>';
+    else {
+      h += '<div class="card led">' +
+        led.slice().reverse().map((r) => '<div class="lrow' + (r.type === 'repay' ? ' tap" data-act="payDel" data-id="' + r.id + '" tabindex="0" role="button"' : '"') + '>' +
+          '<div class="l1"><span>' + (r.type === 'debt' ? '📝 قەرز · ' + esc(r.note) : '💵 دانەوە' + (r.note ? ' · ' + esc(r.note) : '')) + '</span>' +
+          '<b class="num ' + (r.type === 'debt' ? 'red' : 'green') + '">' + (r.type === 'debt' ? '+' : '−') + C.fmt(r.amount) + '</b></div>' +
+          '<div class="l2"><span class="num">' + fmtDateShort(r.date) + '</span><span>ماوە: <b class="num">' + C.fmt(r.balance) + '</b></span></div></div>').join('') +
+        '</div><div class="hint" style="margin:-8px 4px 0">بۆ سڕینەوەی دانەوەیەک، دەستی لێ بدە.</div>';
+    }
+    h += '<div class="sec-title">✂️ دوایین سەردانەکان</div>';
+    if (!visits.length) h += '<div class="empty">هێشتا سەردانی نەبووە</div>';
+    h += visits.map((s) => '<button class="li" data-act="sale" data-id="' + s.id + '"><div class="grow"><div class="t">' + esc(s.serviceName) + '</div><div class="s num">' + fmtTs(s.ts) + '</div></div><div class="amt">' + money(s.price) + '</div></button>').join('');
+    h += '<button class="btn block big danger outline" style="margin-top:20px" data-act="custDel" data-id="' + id + '">' + svg('trash').replace('<svg', '<svg class="ico"') + 'سڕینەوەی مشتەری</button>';
+    return h;
+  });
+}
+let CE = null;
+function openCustEdit(id) {
+  const c = id ? M.customers.get(id) : null;
+  CE = { id: c ? c.id : null, name: c ? c.name : '', phone: c ? c.phone || '' : '' };
+  showSheet(() => '<h2>' + (CE.id ? '✏️ دەستکاری مشتەری' : '👤 مشتەری نوێ') + '</h2>' +
+    '<label class="f">ناو *</label><input data-bind="ceName" value="' + esc(CE.name) + '">' +
+    '<label class="f">مۆبایل</label><input type="tel" inputmode="tel" data-bind="cePhone" value="' + esc(CE.phone) + '" placeholder="0750 000 0000">' +
+    '<div class="err-slot"></div><button class="btn block huge primary" style="margin-top:14px" data-act="ceSave">✓ پاشەکەوت</button>');
+}
+async function saveCust() {
+  const name = CE.name.trim(), phone = CE.phone.trim();
+  if (!name) return setErr('ناو بنووسە.');
+  const np = C.normPhone(phone);
+  if (np) { const dup = arr('customers').find((x) => x.id !== CE.id && x.phone && C.normPhone(x.phone) === np); if (dup) return setErr('ئەم ژمارەیە هی «' + dup.name + '»ە.'); }
+  const base = CE.id ? clone(M.customers.get(CE.id)) : { id: uid(), createdAt: Date.now() };
+  const rec = Object.assign(base, { name, phone });
+  const ch = [{ store: 'customers', put: rec }];
+  if (CE.id) {  // keep names on records in sync
+    for (const a of M.appointments.values()) if (a.customerId === CE.id && a.status === 'booked') ch.push({ store: 'appointments', put: Object.assign(clone(a), { name, phone }) });
+  }
+  await commit(ch, CE.id ? 'نوێکرایەوە' : 'مشتەری زیادکرا');
+  openProfile(rec.id);
+}
+
+/* ================= repayment ================= */
+let R = null;
+function openRepay(cid) {
+  R = { cid, amount: '', note: '' };
+  showSheet(() => {
+    const c = M.customers.get(cid); const owed = C.customerDebt(cid, arr('sales'), arr('payments'));
+    return '<h2>💵 دانەوەی قەرز — ' + esc(c ? c.name : '') + '</h2>' +
+      '<div class="card center"><div class="muted">قەرزی ماوە</div><div class="big-num red">' + money(owed) + '</div></div>' +
+      '<div class="grid2"><button class="btn big" data-act="rFull">هەمووی (' + C.fmt(owed) + ')</button><button class="btn big" data-act="rHalf">نیوەی (' + C.fmt(Math.round(owed / 2)) + ')</button></div>' +
+      '<label class="f">بڕی دانەوە</label><input class="ltr" inputmode="numeric" id="rAmt" data-bind="rAmt" value="' + esc(R.amount) + '" placeholder="بۆ نموونە 4000">' +
+      '<label class="f">تێبینی (ئیختیاری)</label><input data-bind="rNote" value="' + esc(R.note) + '">' +
+      '<div class="err-slot"></div><button class="btn block huge green" style="margin-top:14px" data-act="rSave">✓ تۆمارکردن</button>';
+  });
+}
+async function saveRepay() {
+  const owed = C.customerDebt(R.cid, arr('sales'), arr('payments'));
+  const amt = C.parseAmount(R.amount);
+  const err = C.validateRepay(amt, owed);
+  if (err === 'zero') return setErr('بڕێک بنووسە.');
+  if (err === 'exceeds') return setErr('ناتوانرێت: بڕەکە (' + C.fmt(amt) + ') لە قەرزی ماوە (' + C.fmt(owed) + ') زیاترە.');
+  const cid = R.cid;
+  await commit([{ store: 'payments', put: { id: uid(), ts: Date.now(), date: todayKey(), customerId: cid, amount: amt, note: R.note.trim() } }],
+    '💵 ' + moneyTxt(amt) + ' درایەوە · ماوە ' + C.fmt(owed - amt));
+  openProfile(cid);
+}
+
+/* ================= expenses ================= */
+let E = null;
+function openExpense(id) {
+  const e = id ? M.expenses.get(id) : null;
+  E = { id: e ? e.id : null, amount: e ? C.fmt(e.amount) : '', cat: e ? e.category : S.expenseCats[0], date: e ? e.date : todayKey(), note: e ? e.note || '' : '' };
+  showSheet(() => '<h2>💸 ' + (E.id ? 'خەرجی' : 'خەرجی نوێ') + '</h2>' +
+    '<label class="f">بڕ *</label><input class="ltr" inputmode="numeric" data-bind="eAmt" value="' + esc(E.amount) + '" placeholder="بۆ نموونە 25000">' +
+    '<label class="f">جۆر</label><div class="chips">' + S.expenseCats.concat(S.expenseCats.indexOf(E.cat) < 0 ? [E.cat] : []).map((c) =>
+      '<button class="chip ' + (c === E.cat ? 'on' : '') + '" data-act="eCat" data-c="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' +
+    '<label class="f">ڕێکەوت</label>' + dateField('eDate', E.date) +
+    '<label class="f">تێبینی</label><input data-bind="eNote" value="' + esc(E.note) + '">' +
+    '<div class="err-slot"></div><button class="btn block huge primary" style="margin-top:14px" data-act="eSave">✓ پاشەکەوت</button>' +
+    (E.id ? '<button class="btn block big danger" style="margin-top:8px" data-act="eDel">🗑 سڕینەوە</button>' : ''));
+}
+async function saveExpense() {
+  const amt = C.parseAmount(E.amount);
+  if (!(amt > 0)) return setErr('بڕ بنووسە.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(E.date)) return setErr('ڕێکەوت هەڵبژێرە.');
+  const base = E.id ? clone(M.expenses.get(E.id)) : { id: uid(), ts: Date.now() };
+  closeSheet();
+  await commit([{ store: 'expenses', put: Object.assign(base, { amount: amt, category: E.cat, date: E.date, note: E.note.trim() }) }], '💸 ' + moneyTxt(amt) + ' · ' + E.cat);
+}
+
+/* ================= backup ================= */
+async function exportBackup() {
+  const obj = C.buildBackup(memData(), S, new Date().toISOString());
+  const name = 'dalak-backup-' + C.dateKey(new Date()) + '.json';
+  const file = new File([JSON.stringify(obj, null, 1)], name, { type: 'application/json' });
+  const ok = await shareOrDownload(file, 'باکئەپی ' + S.shopName);
+  if (!ok) return;
+  lastBackup = new Date().toISOString();
+  await kvSet('lastBackup', lastBackup);
+  render();
+  toast('💾 باکئەپ ئامادەیە: ' + name);
+}
+let pendingImport = null;
+function onImportFile(file) {
+  if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let obj = null;
+    try { obj = JSON.parse(String(rd.result).replace(/^\uFEFF/, '')); } catch (e) { obj = null; }
+    const v = obj ? C.validateBackup(obj) : { ok: false, errors: ['json'] };
+    if (!v.ok) { alertBox('ئەم فایلە باکئەپی دروستی ئەم ئەپە نییە، یان تێکچووە.\n(' + v.errors.slice(0, 3).join(', ') + ')', '❌ فایلی هەڵە'); return; }
+    if (L && L.mode === 'unlock') { forgotRestore(obj, v); return; }
+    pendingImport = obj;
+    const cur = memData();
+    showSheet(() => '<h2>📥 هێنانەوەی باکئەپ</h2>' +
+      '<div class="card"><div class="kv"><span>ڕێکەوتی باکئەپ</span><b class="num">' + esc(obj.exportedAt ? fmtTs(new Date(obj.exportedAt).getTime()) : '—') + '</b></div>' +
+      '<div class="kv"><span>مشتەری</span><b>' + v.counts.customers + '</b></div>' +
+      '<div class="kv"><span>نۆرە</span><b>' + v.counts.appointments + '</b></div>' +
+      '<div class="kv"><span>کار (فرۆشتن)</span><b>' + v.counts.sales + '</b></div>' +
+      '<div class="kv"><span>دانەوەی قەرز</span><b>' + v.counts.payments + '</b></div>' +
+      '<div class="kv"><span>خەرجی</span><b>' + v.counts.expenses + '</b></div>' +
+      '<div class="kv"><span>کۆی قەرزی ماوە</span><b class="red">' + money(v.debt) + '</b></div></div>' +
+      '<div class="dangerbox">⚠️ داتای ئێستا (' + cur.customers.length + ' مشتەری، ' + cur.sales.length + ' کار) دەگۆڕدرێت. ناگەڕێتەوە.</div>' +
+      '<button class="btn block big" style="margin-top:10px" data-act="exportBackup">📤 سەرەتا باکئەپی داتای ئێستا بکە</button>' +
+      '<button class="btn block huge danger" style="margin-top:8px" data-act="importConfirm">✓ بەڵێ، داتاکە بگۆڕە</button>');
+  };
+  rd.onerror = () => alertBox('فایلەکە نەخوێندرایەوە.');
+  rd.readAsText(file);
+}
+async function importConfirm() {
+  if (!pendingImport) return;
+  if (!(await confirmBox('دڵنیایت؟ داتای ئێستا دەسڕێتەوە و باکئەپەکە جێگەی دەگرێتەوە.', 'بەڵێ، بیگۆڕە', true))) return;
+  const obj = pendingImport; pendingImport = null;
+  const st = mergeSettings(obj.settings), had = hasPin();
+  if (had) st.pinLock = clone(S.pinLock); // restoring never changes or removes this phone's PIN
+  await replaceAll(obj.data, st); syncLockFlag();
+  closeSheet(); day = todayKey(); render();
+  toast(!had && hasPin() ? '✅ باکئەپ هێنرایەوە · 🔒 قوفڵی PIN ی باکئەپەکە چالاکە' : '✅ باکئەپ هێنرایەوە');
+}
+
+/* ================= events ================= */
+/* ================= Kurdish date picker (values stay YYYY-MM-DD) ================= */
+const WD = [['شەممە', ''], ['یەک', 'شەممە'], ['دوو', 'شەممە'], ['سێ', 'شەممە'], ['چوار', 'شەممە'], ['پێنج', 'شەممە'], ['هەینی', '']]; // week starts Saturday
+let DP = null;
+function openDP(target, value) {
+  const v = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : todayKey(), d = C.parseKey(v);
+  DP = { target, value: v, y: d.getFullYear(), m: d.getMonth(), mode: 'days' };
+  renderDP();
+}
+function closeDP() { DP = null; renderDP(); }
+function renderDP() {
+  const el = $('#dpick');
+  if (!DP) { el.hidden = true; el.innerHTML = ''; return; }
+  const t = todayKey();
+  let h = '<div class="dp-bg" data-act="dpClose"></div><div class="dp" role="dialog" aria-modal="true" aria-label="هەڵبژاردنی ڕێکەوت">' +
+    '<div class="dp-head"><button class="dp-nav" data-act="dpStep" data-d="-1" aria-label="پێشوو">›</button>' +
+    '<button class="dp-title" data-act="dpMode">' + (DP.mode === 'days' ? MONTHS[DP.m] + ' ' : '') + '<span class="num">' + DP.y + '</span><span class="dp-caret">▼</span></button>' +
+    '<button class="dp-nav" data-act="dpStep" data-d="1" aria-label="دواتر">‹</button></div>';
+  if (DP.mode === 'days') {
+    h += '<div class="dp-grid dp-wd">' + WD.map(([a, b], i) => '<button data-act="dpWd" data-i="' + i + '" aria-label="' + a + b + '">' + a + (b ? '<small>' + b + '</small>' : '') + '</button>').join('') + '</div><div class="dp-grid">';
+    const lead = (new Date(DP.y, DP.m, 1).getDay() + 1) % 7, n = new Date(DP.y, DP.m + 1, 0).getDate();
+    for (let i = 0; i < lead; i++) h += '<span></span>';
+    for (let d = 1; d <= n; d++) {
+      const k = C.dateKey(new Date(DP.y, DP.m, d));
+      h += '<button class="dp-day' + (k === DP.value ? ' on' : '') + (k === t ? ' today' : '') + '" data-act="dpPick" data-k="' + k + '">' + d + '</button>';
+    }
+    h += '</div>';
+  } else {
+    h += '<div class="dp-months">' + MONTHS.map((mn, i) => '<button class="' + (i === DP.m ? 'on' : '') + '" data-act="dpMonth" data-m="' + i + '">' + mn + '</button>').join('') + '</div>';
+  }
+  h += '<div class="dp-sel">' + esc(fmtDateLong(DP.value)) + '</div>' +
+    '<div class="dp-foot"><button class="btn primary" data-act="dpPick" data-k="' + t + '">ئەمڕۆ</button><button class="btn" data-act="dpClose">داخستن</button></div></div>';
+  el.innerHTML = h; el.hidden = false;
+}
+/* Weekday header tap: date with that weekday in the selected week (or today's week) if it is in the viewed month,
+   otherwise the date with that weekday in the viewed month closest to that anchor. i: 0 = Saturday … 6 = Friday */
+function weekdayInView(i) {
+  const inView = (k) => { const d = C.parseKey(k); return d.getFullYear() === DP.y && d.getMonth() === DP.m; };
+  const anchor = inView(DP.value) ? DP.value : inView(todayKey()) ? todayKey() : C.dateKey(new Date(DP.y, DP.m, 1));
+  const same = C.addDays(C.weekStartKey(anchor), i);
+  if (inView(same)) return same;
+  const a = C.parseKey(anchor).getTime(), n = new Date(DP.y, DP.m + 1, 0).getDate();
+  let best = null, bestD = Infinity;
+  for (let d = 1; d <= n; d++) {
+    const dt = new Date(DP.y, DP.m, d);
+    if ((dt.getDay() + 1) % 7 !== i) continue;
+    const diff = Math.abs(dt.getTime() - a);
+    if (diff < bestD) { bestD = diff; best = C.dateKey(dt); }
+  }
+  return best;
+}
+function pickDP(k) {
+  const tg = DP && DP.target; closeDP();
+  if (!tg || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+  if (tg === 'day') { day = k; render(); }
+  else if (tg === 'bDate') { B.date = k; rerenderSheet(); }
+  else if (tg === 'eDate') { E.date = k; rerenderSheet(); }
+}
+document.addEventListener('keydown', (e) => {
+  if (L && $('#dialog').hidden) { // PIN pad: 0-9 (also ٠-٩), Backspace, Escape to cancel set-up
+    const d = C.latinDigits(e.key);
+    if (/^[0-9]$/.test(d) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); lkKey(d); }
+    else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); lkKey('del'); }
+    else if (e.key === 'Escape') { e.preventDefault(); lkKey(L.view ? 'back' : 'cancel'); }
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (DP) return closeDP();
+    if (TP) return closeTP();
+    const dl = $('#dialog');
+    if (!dl.hidden) { const c = dl.querySelector('[data-r="0"]') || dl.querySelector('[data-r="1"]'); if (c) c.click(); return; }
+    if (!$('#sheet').hidden) closeSheet();
+    return;
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-act]:not(button)')) { e.preventDefault(); e.target.click(); }
+});
+
+/* ================= PIN lock (local only; stores a salted SHA-256 hash, never the PIN) ================= */
+const LOCK_FLAG = 'rf-lock', WAIT_KEY = 'rf-pin-wait', MAX_TRIES = 5, WAIT_SEC = 30;
+const rootEl = document.documentElement;
+let L = null, lockOutTimer = null;
+const hasPin = () => !!(S && S.pinLock && S.pinLock.hash);
+function syncLockFlag() { try { if (hasPin()) localStorage.setItem(LOCK_FLAG, '1'); else localStorage.removeItem(LOCK_FLAG); } catch (e) {} }
+async function sha256(str) {
+  if (window.crypto && crypto.subtle && window.isSecureContext) {
+    try { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+    catch (e) { /* fall through */ }
+  }
+  return C.sha256Hex(str);
+}
+const pinHash = (pin, salt) => sha256('rawa-fades|' + salt + '|' + pin);
+async function makePin(pin) {
+  const r = new Uint8Array(16); crypto.getRandomValues(r);
+  const salt = [...r].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return { v: 1, salt, hash: await pinHash(pin, salt) };
+}
+async function pinOk(pin) { return hasPin() && (await pinHash(pin, S.pinLock.salt)) === S.pinLock.hash; }
+function waitLeft() { let t = 0; try { t = Number(localStorage.getItem(WAIT_KEY) || 0) - Date.now(); } catch (e) {} return t > 0 ? Math.ceil(t / 1000) : 0; }
+function setAppInert(on) { ['top', 'main', 'abar', 'nav', 'sheet', 'dpick', 'toast'].forEach((id) => { const el = document.getElementById(id); if (el) el.inert = on; }); }
+
+const LK_STEPS = { unlock: ['verify'], enable: ['new', 'confirm'], disable: ['verify'], change: ['verify', 'new', 'confirm'] };
+function lkTitle() {
+  const st = L.steps[L.si];
+  if (st === 'verify') return L.mode === 'unlock' ? 'کۆدی PIN بنووسە' : L.mode === 'disable' ? 'بۆ لابردنی قوفڵ، کۆدی ئێستا بنووسە' : 'کۆدی ئێستا بنووسە';
+  return st === 'new' ? 'کۆدێکی نوێی 4 ژمارەیی دابنێ' : 'کۆدە نوێیەکە دووبارە بنووسە';
+}
+function lockShow(mode) {
+  clearTimeout(lockOutTimer);
+  L = { mode, steps: LK_STEPS[mode], si: 0, buf: '', first: '', fails: 0, busy: false, view: null };
+  if (mode === 'unlock') rootEl.classList.add('locked');
+  setAppInert(true);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const el = $('#lock'); el.classList.remove('out'); el.classList.add('open');
+  if (mode !== 'unlock') { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+  renderLock();
+}
+function lockHide() { // fade the lock away and show the app
+  const el = $('#lock'); L = null;
+  rootEl.classList.remove('locked'); setAppInert(false);
+  el.classList.remove('in'); el.classList.add('open', 'out');
+  clearTimeout(lockOutTimer);
+  lockOutTimer = setTimeout(() => { el.classList.remove('open', 'out'); el.innerHTML = ''; }, 400);
+}
+function renderLock() {
+  const el = $('#lock'); if (!L) return;
+  const logo = '<svg class="lk-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lkGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3DC8A"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#9C7A1F"/></linearGradient></defs>' +
+    '<circle cx="18" cy="47" r="8"/><circle cx="46" cy="47" r="8"/><path d="M23.6 41.2 47 8M40.4 41.2 17 8"/><circle cx="32" cy="27.6" r="1.4"/></svg><div class="lk-word">RAWA FADES</div>';
+  if (L.view === 'forgot') {
+    el.innerHTML = logo + '<div class="lk-box"><div class="lk-title" style="color:var(--text)">کۆدەکەت بیرچووە؟</div>' +
+      '<p>کۆدی PIN ناگەڕێنرێتەوە. دەتوانیت باکئەپێکی <bdi>.json</bdi> بهێنیتەوە: هەموو داتای ئێستای ئەم مۆبایلە دەسڕێتەوە، داتای باکئەپەکە جێگەی دەگرێتەوە و قوفڵەکە لادەبرێت.</p>' +
+      '<button class="btn block big primary" data-lk="restore">📥 هێنانەوەی باکئەپ</button>' +
+      '<button class="btn block" data-lk="back">گەڕانەوە</button></div>';
+    return;
+  }
+  const w = waitLeft();
+  const back = '<svg viewBox="0 0 24 24"><path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>';
+  el.innerHTML = logo +
+    '<div class="lk-title" id="lkTitle" aria-live="polite">' + (w ? 'زۆر هەوڵی هەڵە — ' + w + ' چرکە چاوەڕێ بکە' : lkTitle()) + '</div>' +
+    '<div class="lk-dots" id="lkDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+    '<div class="lk-err" id="lkErr" aria-live="assertive"></div>' +
+    '<div class="lk-pad' + (w ? ' wait' : '') + '" id="lkPad">' +
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => '<button data-lk="' + n + '">' + n + '</button>').join('') +
+    (L.mode === 'unlock' ? '<button class="ghost sp" tabindex="-1" aria-hidden="true"></button>'
+      : '<button class="ghost" data-lk="cancel" aria-label="پاشگەزبوونەوە"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>') +
+    '<button data-lk="0">0</button><button class="ghost" data-lk="del" aria-label="سڕینەوەی ژمارە">' + back + '</button></div>' +
+    (L.mode === 'unlock' ? '<button class="lk-link" data-lk="forgot">کۆدەکەت بیرچووە؟</button>' : '');
+  lkDots();
+  if (w) setTimeout(waitTick, 1000);
+}
+function waitTick() {
+  if (!L || L.view) return;
+  const w = waitLeft(), t = $('#lkTitle');
+  if (!w) { renderLock(); return; }
+  if (t) t.textContent = 'زۆر هەوڵی هەڵە — ' + w + ' چرکە چاوەڕێ بکە';
+  setTimeout(waitTick, 1000);
+}
+function lkDots() { const d = $('#lkDots'); if (d && L) [...d.children].forEach((i, n) => i.classList.toggle('on', n < L.buf.length)); }
+function lkFlash(k) { const b = $('#lkPad [data-lk="' + k + '"]'); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 130); } }
+function lkError(msg) {
+  const d = $('#lkDots'), er = $('#lkErr');
+  if (navigator.vibrate) try { navigator.vibrate(90); } catch (e) {}
+  if (er) { er.textContent = msg; er.classList.add('show'); }
+  if (d) { d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake', 'bad'); }
+  return new Promise((res) => setTimeout(() => {
+    if (!L) return res();
+    L.buf = ''; if (d) d.classList.remove('shake', 'bad');
+    const t = $('#lkTitle'); if (t && !waitLeft()) t.textContent = lkTitle();
+    lkDots(); res();
+  }, 480));
+}
+async function lkKey(k) {
+  if (!L) return;
+  if (k === 'forgot') { L.view = 'forgot'; renderLock(); return; }
+  if (k === 'back') { L.view = null; renderLock(); return; }
+  if (k === 'restore') { const f = $('#importFile'); f.value = ''; f.click(); return; } // stays inside the tap (iOS)
+  if (L.view) return;
+  if (k === 'cancel') { if (L.mode !== 'unlock') lockHide(); return; }
+  if (L.busy || !S || waitLeft()) return;
+  if (k === 'del') { L.buf = L.buf.slice(0, -1); lkDots(); lkFlash('del'); return; }
+  if (!/^[0-9]$/.test(k) || L.buf.length >= 4) return;
+  L.buf += k; lkDots(); lkFlash(k);
+  const er = $('#lkErr'); if (er) er.classList.remove('show');
+  if (L.buf.length < 4) return;
+  L.busy = true;
+  try { await new Promise((r) => setTimeout(r, 110)); await lkSubmit(); }
+  finally { if (L) L.busy = false; }
+}
+async function lkSubmit() {
+  const step = L.steps[L.si], pin = L.buf;
+  if (step === 'verify') {
+    if (!(await pinOk(pin))) {
+      L.fails++;
+      if (L.fails >= MAX_TRIES) { L.fails = 0; try { localStorage.setItem(WAIT_KEY, String(Date.now() + WAIT_SEC * 1000)); } catch (e) {} }
+      await lkError('کۆدەکە هەڵەیە');
+      if (L && waitLeft()) renderLock();
+      return;
+    }
+    try { localStorage.removeItem(WAIT_KEY); } catch (e) {}
+  } else if (step === 'new') {
+    L.first = pin;
+  } else if (pin !== L.first) {
+    L.si = L.steps.indexOf('new'); L.first = '';
+    await lkError('کۆدەکان وەک یەک نین، دووبارە هەوڵ بدەوە');
+    return;
+  }
+  L.buf = '';
+  if (++L.si < L.steps.length) { const t = $('#lkTitle'); if (t) t.textContent = lkTitle(); lkDots(); return; }
+  const mode = L.mode;
+  if (mode === 'unlock') { lockHide(); return; }
+  if (mode === 'enable' || mode === 'change') S.pinLock = await makePin(pin);
+  if (mode === 'disable') S.pinLock = null;
+  await saveSettings(); syncLockFlag();
+  lockHide(); render();
+  toast({ enable: '🔒 قوفڵی PIN چالاک کرا', change: '✓ کۆدی PIN گۆڕدرا', disable: 'قوفڵی PIN لابرا' }[mode]);
+}
+function lockNow() {
+  if (!hasPin()) return;
+  if (DP) closeDP(); if (TP) closeTP();
+  closeSheet(); hideToast(true);
+  lockShow('unlock');
+}
+async function forgotRestore(obj, v) {
+  if (!(await confirmBox('هەموو داتای ئێستای ئەم مۆبایلە دەسڕێتەوە و ئەم باکئەپە (' + v.counts.customers + ' مشتەری، ' + v.counts.sales + ' کار) جێگەی دەگرێتەوە. قوفڵی PIN لادەبرێت.', 'بەڵێ، بیگۆڕە', true, 'هێنانەوەی باکئەپ'))) return;
+  const st = mergeSettings(obj.settings); st.pinLock = null;
+  await replaceAll(obj.data, st); syncLockFlag();
+  day = todayKey(); render(); lockHide();
+  toast('✅ باکئەپ هێنرایەوە · دەتوانیت لە ڕێکخستنەکان کۆدی نوێ دابنێیت');
+}
+/* auto-lock: when the app comes back after S.autoLock minutes in the background (iOS keeps home-screen apps alive) */
+let hiddenAt = 0;
+function autoLockCheck() {
+  const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+  if (!away || !hasPin() || (L && L.mode === 'unlock') || S.autoLock < 0) return;
+  if (away >= S.autoLock * 60000) lockNow();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!hiddenAt) hiddenAt = Date.now(); } else autoLockCheck(); });
+window.addEventListener('pagehide', () => { if (!hiddenAt) hiddenAt = Date.now(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) autoLockCheck(); });
+$('#lock').addEventListener('click', (e) => { const b = e.target.closest('[data-lk]'); if (b) { e.stopPropagation(); lkKey(b.dataset.lk); } });
+
+/* ================= Kurdish time picker (values stay 'HH:MM', 24h) ================= */
+let TP = null;
+function openTP(target, hm) {
+  let m;
+  if (/^\d{1,2}:\d{2}$/.test(hm || '')) m = C.toMin(hm);
+  else { const n = new Date(); m = Math.ceil((n.getHours() * 60 + n.getMinutes()) / 5) * 5; }
+  m = ((m % 1440) + 1440) % 1440;
+  TP = { target, h: Math.floor(m / 60), min: m % 60 };
+  renderTP();
+}
+function closeTP() { TP = null; renderTP(); }
+function renderTP() {
+  const el = $('#dpick');
+  if (!TP) { if (!DP) { el.hidden = true; el.innerHTML = ''; } return; }
+  const pm = TP.h >= 12, h12 = TP.h % 12 || 12, cur = TP.h * 60 + TP.min;
+  let h = '<div class="dp-bg" data-act="tpClose"></div><div class="dp" role="dialog" aria-modal="true" aria-label="هەڵبژاردنی کات">' +
+    '<div class="tp-big num">' + fmtTime(cur).replace(/ (\S+)$/, '<small>$1</small>') + (cur === 0 ? '<div class="small muted">نیوەشەو</div>' : '') + '</div>' +
+    '<div class="seg tp-period"><button class="' + (!pm ? 'on' : '') + '" data-act="tpPer" data-pm="0">پێش نیوەڕۆ (پ.ن)</button>' +
+    '<button class="' + (pm ? 'on' : '') + '" data-act="tpPer" data-pm="1">دوای نیوەڕۆ (د.ن)</button></div>' +
+    '<div class="tp-lbl">کاتژمێر</div><div class="tp-grid">' +
+    [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((x) => '<button class="num' + (x === h12 ? ' on' : '') + '" data-act="tpHour" data-h="' + x + '">' + x + '</button>').join('') + '</div>' +
+    '<div class="tp-lbl">خولەک</div><div class="tp-grid">' +
+    [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map((x) => '<button class="num' + (x === TP.min ? ' on' : '') + '" data-act="tpMin" data-m="' + x + '">' + C.pad(x) + '</button>').join('') + '</div>' +
+    '<div class="dp-foot" style="margin-top:14px"><button class="btn primary" data-act="tpOk">✓ هەڵبژاردن</button><button class="btn" data-act="tpClose">داخستن</button></div></div>';
+  el.innerHTML = h; el.hidden = false;
+}
+async function pickTP() {
+  const tg = TP.target, hm = C.pad(TP.h) + ':' + C.pad(TP.min); closeTP();
+  if (tg === 'bTime') { B.start = C.inputTimeToStart(hm, S); rerenderSheet(); }
+  else if (tg === 'openTime' || tg === 'closeTime') { S[tg] = hm; await saveSettings(); toast('✓ پاشەکەوت کرا'); render(); }
+}
+
+const ACT = {
+  tpOpen: (el) => openTP(el.dataset.target, el.dataset.v),
+  tpClose: () => closeTP(),
+  tpOk: () => pickTP(),
+  tpPer: (el) => { const pm = el.dataset.pm === '1'; if (pm && TP.h < 12) TP.h += 12; else if (!pm && TP.h >= 12) TP.h -= 12; renderTP(); },
+  tpHour: (el) => { const x = Number(el.dataset.h) % 12; TP.h = x + (TP.h >= 12 ? 12 : 0); renderTP(); },
+  tpMin: (el) => { TP.min = Number(el.dataset.m); renderTP(); },
+  dpOpen: (el) => openDP(el.dataset.target, el.dataset.v),
+  dpClose: () => closeDP(),
+  dpPick: (el) => pickDP(el.dataset.k),
+  dpWd: (el) => {
+    if (!DP || DP.mode !== 'days' || DP.busy) return;
+    const k = weekdayInView(Number(el.dataset.i)); if (!k) return;
+    DP.value = k; DP.busy = true; renderDP(); // show the gold highlight briefly, then apply like a day tap
+    setTimeout(() => { if (DP && DP.busy) pickDP(k); }, 220);
+  },
+  dpMode: () => { DP.mode = DP.mode === 'days' ? 'months' : 'days'; renderDP(); },
+  dpMonth: (el) => { DP.m = Number(el.dataset.m); DP.mode = 'days'; renderDP(); },
+  dpStep: (el) => {
+    const d = Number(el.dataset.d);
+    if (DP.mode === 'months') DP.y += d;
+    else { DP.m += d; if (DP.m < 0) { DP.m = 11; DP.y--; } else if (DP.m > 11) { DP.m = 0; DP.y++; } }
+    renderDP();
+  },
+  nav: (el) => { page = el.dataset.page; closeSheet(); render(); window.scrollTo(0, 0); },
+  closeSheet: () => closeSheet(),
+  undo: () => doUndo(),
+  pinToggle: () => lockShow(hasPin() ? 'disable' : 'enable'),
+  pinChange: () => lockShow('change'),
+  pinLockNow: () => lockNow(),
+  swUpdate: () => { if (swWaiting) swWaiting.postMessage('skipWaiting'); },
+  dayPrev: () => { day = C.addDays(day, -1); render(); },
+  dayNext: () => { day = C.addDays(day, 1); render(); },
+  dayToday: () => { day = todayKey(); render(); },
+  book: (el) => openBooking({ t: el.dataset.t != null ? Number(el.dataset.t) : null }),
+  walkin: () => openPay({}),
+  appt: (el) => openAppt(el.dataset.id),
+  sale: (el) => openSale(el.dataset.id),
+  saleDel: (el) => deleteSale(el.dataset.id),
+  pickCust: (el) => {
+    const c = M.customers.get(el.dataset.id); if (!c) return;
+    const st = el.dataset.target === 'B' ? B : P;
+    st.name = c.name; st.phone = c.phone || ''; st.customerId = c.id; rerenderSheet();
+  },
+  bSvc: (el) => { B.serviceId = el.dataset.id; rerenderSheet(); },
+  bTime: (el) => { B.start = Number(el.dataset.t); rerenderSheet(); },
+  bSave: () => saveBooking(),
+  apDone: (el) => openPay({ apptId: el.dataset.id }),
+  apPost: (el) => openBooking({ apptId: el.dataset.id, mode: 'postpone' }),
+  apEdit: (el) => openBooking({ apptId: el.dataset.id, mode: 'edit' }),
+  apNoShow: async (el) => { const a = M.appointments.get(el.dataset.id); closeSheet(); await commit([{ store: 'appointments', put: Object.assign(clone(a), { status: 'noshow' }) }], '🚫 نەهات — ' + a.name); },
+  apDel: async (el) => {
+    const a = M.appointments.get(el.dataset.id);
+    if (!(await confirmBox('نۆرەی «' + a.name + '» (' + fmtTime(a.start) + ') بسڕدرێتەوە؟', 'سڕینەوە', true))) return;
+    closeSheet(); await commit([{ store: 'appointments', del: a.id }], 'نۆرە سڕایەوە');
+    if (a.calAdded) calRemind();
+  },
+  apUndone: async (el) => {
+    const a = M.appointments.get(el.dataset.id);
+    if (!(await confirmBox('پارەدانەکەی ئەم نۆرەیە دەسڕێتەوە و دەگەڕێتەوە بۆ «گیراو». باشە؟', 'بەڵێ', true))) return;
+    const ch = [{ store: 'appointments', put: Object.assign(clone(a), { status: 'booked', saleId: null }) }];
+    if (a.saleId) {
+      const s = M.sales.get(a.saleId);
+      if (s && s.debt > 0 && s.customerId && C.customerDebt(s.customerId, arr('sales').filter((x) => x.id !== s.id), arr('payments')) < 0)
+        return alertBox('ناتوانرێت: بەشێک لەم قەرزە دراوەتەوە.');
+      ch.push({ store: 'sales', del: a.saleId });
+    }
+    closeSheet(); await commit(ch, 'گەڕایەوە بۆ گیراو');
+  },
+  apRebook: async (el) => {
+    const a = M.appointments.get(el.dataset.id);
+    const chk = C.checkBooking(arr('appointments'), S, { date: a.date, start: a.start, duration: a.duration, ignoreId: a.id });
+    if (!chk.ok) return alertBox(bookingErr(chk) + '\nبە «دواخستن» کاتێکی تر هەڵبژێرە.');
+    closeSheet(); await commit([{ store: 'appointments', put: Object.assign(clone(a), { status: 'booked' }) }], 'گەڕایەوە بۆ گیراو');
+  },
+  apWa: (el) => { const a = M.appointments.get(el.dataset.id); openWa(a.phone, waText(a)); },
+  apCal: (el) => calExport(el.dataset.id, true), // one tap: no dialog before the file (keeps the iOS tap gesture for Share)
+  calAlarmSet: async (el) => {
+    S.calAlarm = Number(el.dataset.v); await saveSettings();
+    render(); toast('✓ بنەڕەت: ' + alarmTxt(S.calAlarm));
+  },
+  bAlarm: (el) => { B.alarm = Number(el.dataset.v); rerenderSheet(); },
+  pSvc: (el) => { P.serviceId = el.dataset.id; const s = svcById(P.serviceId); P.price = s.price; P.custom = ''; rerenderSheet(); },
+  pPrice: (el) => { P.price = Number(el.dataset.v); P.custom = ''; rerenderSheet(); },
+  pMode: (el) => { P.mode = el.dataset.m; rerenderSheet(); },
+  pShowName: () => { P.showName = true; rerenderSheet(); },
+  pConfirm: () => confirmPay(),
+  profile: (el) => openProfile(el.dataset.id),
+  custNew: () => openCustEdit(null),
+  custEdit: (el) => openCustEdit(el.dataset.id),
+  ceSave: () => saveCust(),
+  custBook: (el) => { page = 'today'; render(); openBooking({ customerId: el.dataset.id }); },
+  custWa: (el) => { const c = M.customers.get(el.dataset.id); openWa(c.phone, 'سڵاو ' + c.name + ' 👋'); },
+  custDel: async (el, ev) => {
+    if (ev) ev.stopPropagation();
+    const c = M.customers.get(el.dataset.id); if (!c) return;
+    const id = c.id;
+    const sales = arr('sales').filter((x) => x.customerId === id);
+    const pays = arr('payments').filter((x) => x.customerId === id);
+    const appts = arr('appointments').filter((x) => x.customerId === id);
+    const debt = C.customerDebt(id, arr('sales'), arr('payments'));
+    const parts = [];
+    if (sales.length) parts.push(sales.length + ' سەردان');
+    if (appts.length) parts.push(appts.length + ' نۆرە');
+    if (pays.length) parts.push(pays.length + ' دانەوەی قەرز');
+    let extra = '';
+    if (debt > 0) extra += '<div class="dangerbox">⚠️ ئەم مشتەرییە قەرزی هەیە (<b class="num">' + C.fmt(debt) + '</b> د.ع). ئایا دڵنیایت دەتەوێت بیسڕیتەوە؟</div>';
+    if (parts.length) extra += '<div class="hint">ئەمانەش دەسڕێنەوە: ' + parts.join('، ') + '.' +
+      (sales.some((x) => x.cash > 0) || pays.length ? ' پارەکانیان لە حیساباتیش لادەبرێت.' : '') + '</div>';
+    if (appts.some((a) => a.status === 'booked' && a.calAdded && a.date >= todayKey())) extra += '<div class="hint">📅 نۆرەکەی لە ڕۆژژمێری مۆبایل بە دەست بسڕەوە.</div>';
+    const ok = await dialog({ icon: 'trash', title: 'سڕینەوەی «' + c.name + '»', msg: 'ئەم مشتەرییە بە تەواوی دەسڕێتەوە.', extra,
+      ok: 'بەڵێ، بیسڕەوە', cancel: 'پاشگەزبوونەوە', danger: true });
+    if (!ok) return;
+    closeSheet();
+    await commit([{ store: 'customers', del: id }]
+      .concat(sales.map((x) => ({ store: 'sales', del: x.id })), pays.map((x) => ({ store: 'payments', del: x.id })), appts.map((x) => ({ store: 'appointments', del: x.id }))),
+      '🗑 «' + c.name + '» سڕایەوە');
+  },
+  repay: (el) => openRepay(el.dataset.id),
+  rFull: () => { R.amount = String(C.customerDebt(R.cid, arr('sales'), arr('payments'))); rerenderSheet(); },
+  rHalf: () => { R.amount = String(Math.round(C.customerDebt(R.cid, arr('sales'), arr('payments')) / 2)); rerenderSheet(); },
+  rSave: () => saveRepay(),
+  payDel: async (el) => {
+    const p = M.payments.get(el.dataset.id); if (!p) return;
+    if (!(await confirmBox('ئەم دانەوەیە (' + moneyTxt(p.amount) + ') بسڕدرێتەوە؟', 'سڕینەوە', true))) return;
+    await commit([{ store: 'payments', del: p.id }], 'دانەوە سڕایەوە'); rerenderSheet();
+  },
+  accRange: (el) => { accRange = el.dataset.r; render(); },
+  expNew: () => openExpense(null),
+  exp: (el) => openExpense(el.dataset.id),
+  eCat: (el) => { E.cat = el.dataset.c; rerenderSheet(); },
+  eSave: () => saveExpense(),
+  eDel: async () => { const id = E.id; closeSheet(); await commit([{ store: 'expenses', del: id }], 'خەرجی سڕایەوە'); },
+  exportBackup: () => exportBackup(),
+  importBackup: () => { const f = $('#importFile'); f.value = ''; f.click(); },
+  importConfirm: () => importConfirm(),
+  svcAdd: async () => { S.services.push({ id: uid(), name: 'خزمەتگوزاری نوێ', duration: 30, price: 10000, kind: 'other' }); await saveSettings(); render(); },
+  svcDel: async (el) => {
+    if (S.services.length <= 1) return alertBox('لانیکەم یەک خزمەتگوزاری پێویستە.');
+    const s = S.services[Number(el.dataset.i)];
+    if (!(await confirmBox('«' + s.name + '» بسڕدرێتەوە؟ (کارە کۆنەکان دەمێنن)', 'سڕینەوە', true))) return;
+    S.services.splice(Number(el.dataset.i), 1); await saveSettings(); render();
+  },
+  priceAdd: async () => { const v = C.parseAmount($('#newPrice').value); if (!(v > 0)) return; if (S.prices.indexOf(v) < 0) S.prices.push(v); await saveSettings(); render(); toast('نرخ زیادکرا'); },
+  priceDel: async (el) => { const v = Number(el.dataset.v); if (!(await confirmBox('نرخی ' + C.fmt(v) + ' لاببرێت؟', 'لابردن', true))) return; S.prices = S.prices.filter((p) => p !== v); await saveSettings(); render(); },
+  catAdd: async () => { const v = $('#newCat').value.trim(); if (!v) return; if (S.expenseCats.indexOf(v) < 0) S.expenseCats.push(v); await saveSettings(); render(); },
+  catDel: async (el) => { if (S.expenseCats.length <= 1) return; S.expenseCats.splice(Number(el.dataset.i), 1); await saveSettings(); render(); },
+  waReset: async () => { S.waTemplate = DEFAULTS.waTemplate; await saveSettings(); render(); toast('نامەی بنەڕەت گەڕێنرایەوە'); }
+};
+const BIND = {
+  bName: (el) => { B.name = el.value; B.customerId = null; renderSugg(el.value, 'B'); },
+  bPhone: (el) => { B.phone = el.value; B.customerId = null; },
+  bNote: (el) => { B.note = el.value; },
+  pCustom: (el) => { P.custom = el.value; refreshPayBits(); },
+  pCash: (el) => { P.cashPart = el.value; refreshPayBits(); },
+  pName: (el) => { P.name = el.value; P.customerId = P.apptId ? P.customerId : null; renderSugg(el.value, 'P'); },
+  pPhone: (el) => { P.phone = el.value; },
+  ceName: (el) => { CE.name = el.value; }, cePhone: (el) => { CE.phone = el.value; },
+  rAmt: (el) => { R.amount = el.value; }, rNote: (el) => { R.note = el.value; },
+  eAmt: (el) => { E.amount = el.value; }, eNote: (el) => { E.note = el.value; }
+};
+const CHANGE_ONLY = {};
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = ACT[el.dataset.act]; if (!fn) return;
+  e.preventDefault();
+  Promise.resolve(fn(el, e)).catch((err) => console.error(err));
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'custSearch') { custQuery = t.value; renderCustList(); return; }
+  const b = t.dataset && t.dataset.bind; if (b && BIND[b] && !CHANGE_ONLY[b]) BIND[b](t);
+});
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.id === 'importFile') { onImportFile(t.files && t.files[0]); return; }
+  const b = t.dataset && t.dataset.bind; if (b && CHANGE_ONLY[b]) { BIND[b](t); return; }
+  if (t.dataset.set) {
+    const k = t.dataset.set; let v = t.value;
+    if (['slotLen', 'lateMinutes', 'vipVisits', 'calAlarm', 'autoLock'].indexOf(k) >= 0) v = Number(v);
+    if ((k === 'openTime' || k === 'closeTime') && !v) return;
+    if (k === 'shopName' && !v.trim()) v = DEFAULTS.shopName;
+    S[k] = v; await saveSettings(); toast('✓ پاشەکەوت کرا');
+    if (k !== 'waTemplate') render();
+    return;
+  }
+  if (t.dataset.svc != null) {
+    const s = S.services[Number(t.dataset.svc)], f = t.dataset.f;
+    if (f === 'name') s.name = t.value.trim() || s.name;
+    else if (f === 'duration') { const d = C.parseAmount(t.value); if (d >= 5 && d <= 480) s.duration = d; }
+    else if (f === 'price') { const p = C.parseAmount(t.value); if (p > 0) s.price = p; }
+    else if (f === 'kind') s.kind = t.value;
+    await saveSettings(); render(); toast('✓ پاشەکەوت کرا');
+  }
+});
+
+/* ================= clock / alerts ================= */
+let lastSig = '', lastBiz = null;
+function tick() {
+  if (!S) return;
+  const biz = todayKey();
+  const sig = lateList().map((a) => a.id).join(',') + '|' + Math.floor(Date.now() / 60000 / (Number(S.slotLen) || 30));
+  if (lastBiz && biz !== lastBiz && day === lastBiz) day = biz;
+  if (sig !== lastSig || biz !== lastBiz) { lastSig = sig; lastBiz = biz; const ae = document.activeElement; if (!ae || !/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) render(); else renderHeader(); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* ================= service worker ================= */
+let swWaiting = null;
+function setupSW() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const offer = (w) => { swWaiting = w; toast('🆕 وەشانی نوێ ئامادەیە (داتاکان ناسڕێنەوە)', { action: 'swUpdate', actionLabel: 'نوێکردنەوە', sticky: true }); };
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing; if (!w) return;
+      w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); });
+    });
+    setInterval(() => reg.update().catch(() => {}), 3600000);
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (swWaiting && !reloaded) { reloaded = true; location.reload(); } });
+}
+
+/* ================= start ================= */
+async function start() {
+  if (rootEl.classList.contains('locked')) lockShow('unlock'); // keypad is ready under the splash
+  try {
+    db = await openDB();
+    await loadAll();
+  } catch (e) {
+    if (L) { L = null; rootEl.classList.remove('locked'); setAppInert(false); $('#lock').classList.remove('open'); }
+    $('#main').innerHTML = '<div class="card dangerbox">هەڵە لە کردنەوەی داتابەیس: ' + esc(e && e.message) + '<br>ئەپەکە دابخە و دووبارە بیکەرەوە.</div>';
+    return;
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  day = todayKey();
+  if (hasPin() && !L) lockShow('unlock');
+  else if (!hasPin() && L) { L = null; rootEl.classList.remove('locked'); setAppInert(false); $('#lock').classList.remove('open'); $('#lock').innerHTML = ''; }
+  syncLockFlag();
+  render(); tick();
+  setTimeout(() => { const sp = $('#splash'); if (sp) sp.remove(); }, 2400);
+  setInterval(tick, 20000);
+  setupSW();
+}
+window.DalakTest = {
+  snapshot: () => C.buildBackup(memData(), S, 'test'),
+  replaceAll: async (o) => { await replaceAll(o.data, mergeSettings(o.settings)); syncLockFlag(); render(); },
+  loadAll: async () => { await loadAll(); render(); }
+};
+start();
+})();
+</script>
+</body>
+</html>

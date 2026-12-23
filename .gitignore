@@ -1,0 +1,14 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# dependencies / env (none used today, kept out just in case)
+node_modules/
+.env
+.env.*
+
+# local-only Claude settings
+.claude/settings.local.json
